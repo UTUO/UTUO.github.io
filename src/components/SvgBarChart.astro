@@ -1,0 +1,165 @@
+---
+import type { BarChartDatum } from '../data/schema';
+
+export interface Props {
+  title: string;
+  subtitle?: string;
+  unitLabel?: string;
+  lowerIsBetter?: boolean;
+  data: BarChartDatum[];
+  maxDomain?: number;
+}
+
+const {
+  title,
+  subtitle,
+  unitLabel = '',
+  lowerIsBetter = false,
+  data,
+  maxDomain,
+} = Astro.props;
+
+const rawMax = Math.max(...data.map((d) => d.value), 0.001);
+const domainMax = maxDomain ?? rawMax * 1.12;
+
+const width = 680;
+const labelWidth = 185;
+const rightMargin = 115;
+const barAreaWidth = width - labelWidth - rightMargin;
+const rowHeight = 38;
+const topPad = 14;
+const height = topPad * 2 + data.length * rowHeight;
+
+const chartId = `chart-${title.replace(/[^a-zA-Z0-9\u4e00-\u9fff]/g, '').slice(0, 12)}-${data.length}`;
+---
+
+<figure class="svg-chart-card" aria-labelledby={`${chartId}-title`}>
+  <div class="svg-chart-head">
+    <div>
+      <h4 id={`${chartId}-title`} class="svg-chart-title">{title}</h4>
+      {subtitle && <p class="svg-chart-subtitle">{subtitle}</p>}
+    </div>
+    {(unitLabel || lowerIsBetter) && (
+      <div class="svg-chart-meta">
+        {unitLabel && <span class="badge">{unitLabel}</span>}
+        {lowerIsBetter && <span class="badge badge-accent">數值越低越佳</span>}
+      </div>
+    )}
+  </div>
+
+  <div class="svg-scroll-wrap">
+    <svg
+      viewBox={`0 0 ${width} ${height}`}
+      class="svg-bar-chart"
+      role="img"
+      aria-label={`${title}：${data.map((d) => `${d.label} ${d.displayValue}`).join('，')}`}
+    >
+      <line
+        x1={labelWidth}
+        y1={topPad - 4}
+        x2={labelWidth}
+        y2={height - topPad + 4}
+        stroke="#d2d2d7"
+        stroke-width="1"
+      />
+      {data.map((item, idx) => {
+        const y = topPad + idx * rowHeight;
+        const barW = Math.max(4, Math.min(barAreaWidth, (item.value / domainMax) * barAreaWidth));
+        const fill = item.highlight ? '#0066cc' : '#86868b';
+        const trackFill = '#f5f5f7';
+
+        return (
+          <g transform={`translate(0, ${y})`}>
+            <text
+              x={labelWidth - 10}
+              y={21}
+              text-anchor="end"
+              font-size="12.5"
+              font-weight={item.highlight ? '650' : '500'}
+              fill={item.highlight ? '#1d1d1f' : '#515154'}
+            >
+              {item.label}
+            </text>
+            <rect
+              x={labelWidth}
+              y={7}
+              width={barAreaWidth}
+              height={20}
+              rx={5}
+              fill={trackFill}
+            />
+            <rect
+              x={labelWidth}
+              y={7}
+              width={barW}
+              height={20}
+              rx={5}
+              fill={fill}
+            />
+            <text
+              x={labelWidth + barAreaWidth + 10}
+              y={21}
+              text-anchor="start"
+              font-size="12.5"
+              font-weight={item.highlight ? '700' : '600'}
+              fill={item.highlight ? '#0066cc' : '#1d1d1f'}
+              style="font-variant-numeric: tabular-nums;"
+            >
+              {item.displayValue}
+            </text>
+          </g>
+        );
+      })}
+    </svg>
+  </div>
+</figure>
+
+<style>
+  .svg-chart-card {
+    margin: 0;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    padding: var(--space-5);
+    box-shadow: var(--shadow-xs);
+  }
+
+  .svg-chart-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: var(--space-3);
+    margin-bottom: var(--space-4);
+  }
+
+  .svg-chart-title {
+    font-size: var(--text-base);
+    font-weight: 650;
+    color: var(--color-text);
+  }
+
+  .svg-chart-subtitle {
+    font-size: var(--text-xs);
+    color: var(--color-text-muted);
+    margin-top: 0.25rem;
+  }
+
+  .svg-chart-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  .svg-scroll-wrap {
+    width: 100%;
+    overflow-x: auto;
+  }
+
+  .svg-bar-chart {
+    width: 100%;
+    min-width: 460px;
+    height: auto;
+    display: block;
+  }
+</style>

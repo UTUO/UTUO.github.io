@@ -1,0 +1,156 @@
+{
+  "experiment": "w06_swiss_case2",
+  "n_total": 200,
+  "n_train": 140,
+  "n_test": 60,
+  "svm_best_params": {
+    "kernel": "radial",
+    "cost": 1,
+    "gamma": 0.01,
+    "cv_balanced_accuracy": 0.9929,
+    "n_support_vectors": 45
+  },
+  "test_models": {
+    "LDA_prior_50": {
+      "accuracy": 0.9833,
+      "sensitivity": 1,
+      "specificity": 0.9667,
+      "balanced_accuracy": 0.9833,
+      "TP": 30,
+      "TN": 29,
+      "FP": 1,
+      "FN": 0,
+      "confusion_matrix": [
+        [
+          29,
+          0
+        ],
+        [
+          1,
+          30
+        ]
+      ]
+    },
+    "QDA_prior_50": {
+      "accuracy": 0.9833,
+      "sensitivity": 1,
+      "specificity": 0.9667,
+      "balanced_accuracy": 0.9833,
+      "TP": 30,
+      "TN": 29,
+      "FP": 1,
+      "FN": 0,
+      "confusion_matrix": [
+        [
+          29,
+          0
+        ],
+        [
+          1,
+          30
+        ]
+      ]
+    },
+    "SVM_best": {
+      "accuracy": 0.9833,
+      "sensitivity": 1,
+      "specificity": 0.9667,
+      "balanced_accuracy": 0.9833,
+      "TP": 30,
+      "TN": 29,
+      "FP": 1,
+      "FN": 0,
+      "confusion_matrix": [
+        [
+          29,
+          0
+        ],
+        [
+          1,
+          30
+        ]
+      ]
+    }
+  },
+  "prior_shift_1pct": {
+    "LDA_prior_1": {
+      "accuracy": 0.9833,
+      "sensitivity": 1,
+      "specificity": 0.9667,
+      "balanced_accuracy": 0.9833,
+      "TP": 30,
+      "TN": 29,
+      "FP": 1,
+      "FN": 0,
+      "confusion_matrix": [
+        [
+          29,
+          0
+        ],
+        [
+          1,
+          30
+        ]
+      ]
+    },
+    "QDA_prior_1": {
+      "accuracy": 1,
+      "sensitivity": 1,
+      "specificity": 1,
+      "balanced_accuracy": 1,
+      "TP": 30,
+      "TN": 30,
+      "FP": 0,
+      "FN": 0,
+      "confusion_matrix": [
+        [
+          30,
+          0
+        ],
+        [
+          0,
+          30
+        ]
+      ]
+    }
+  },
+  "expected_cost_per_1k_at_1pct_prev": {
+    "LDA_prior_50": 164.83,
+    "LDA_prior_1": 164.83,
+    "QDA_prior_50": 164.83,
+    "QDA_prior_1": 0,
+    "SVM_tuned": 164.83
+  },
+  "cv_grid_top5": [
+    {
+      "kernel": "radial",
+      "cost": 1,
+      "gamma": 0.01,
+      "balanced_accuracy": 0.9929
+    },
+    {
+      "kernel": "radial",
+      "cost": 1,
+      "gamma": 0.1,
+      "balanced_accuracy": 0.9929
+    },
+    {
+      "kernel": "linear",
+      "cost": 0.1,
+      "gamma": null,
+      "balanced_accuracy": 0.9857
+    },
+    {
+      "kernel": "radial",
+      "cost": 10,
+      "gamma": 0.01,
+      "balanced_accuracy": 0.9857
+    },
+    {
+      "kernel": "radial",
+      "cost": 10,
+      "gamma": 0.1,
+      "balanced_accuracy": 0.9857
+    }
+  ]
+}

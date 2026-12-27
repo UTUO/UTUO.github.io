@@ -1,0 +1,149 @@
+{
+  "experiment": "w04_decision_tree",
+  "seed": 42,
+  "n_total_complete": 343,
+  "n_train": 239,
+  "n_test": 104,
+  "train_counts": {
+    "Adelie": 106,
+    "Chinstrap": 47,
+    "Gentoo": 86
+  },
+  "test_counts": {
+    "Adelie": 46,
+    "Chinstrap": 21,
+    "Gentoo": 37
+  },
+  "cp_1se_selected": 0.015038,
+  "xerror_min": 0.0752,
+  "xerror_1se_threshold": 0.0985,
+  "cp_table": [
+    {
+      "CP": 0.62406,
+      "nsplit": 0,
+      "rel_error": 1,
+      "xerror": 1,
+      "xstd": 0.0577
+    },
+    {
+      "CP": 0.278195,
+      "nsplit": 1,
+      "rel_error": 0.3759,
+      "xerror": 0.3835,
+      "xstd": 0.0476
+    },
+    {
+      "CP": 0.030075,
+      "nsplit": 2,
+      "rel_error": 0.0977,
+      "xerror": 0.1278,
+      "xstd": 0.0299
+    },
+    {
+      "CP": 0.015038,
+      "nsplit": 3,
+      "rel_error": 0.0677,
+      "xerror": 0.0977,
+      "xstd": 0.0264
+    },
+    {
+      "CP": 0.011278,
+      "nsplit": 4,
+      "rel_error": 0.0526,
+      "xerror": 0.1053,
+      "xstd": 0.0273
+    },
+    {
+      "CP": 0.007519,
+      "nsplit": 6,
+      "rel_error": 0.0301,
+      "xerror": 0.0902,
+      "xstd": 0.0254
+    },
+    {
+      "CP": 0.003759,
+      "nsplit": 9,
+      "rel_error": 0.0075,
+      "xerror": 0.0752,
+      "xstd": 0.0233
+    },
+    {
+      "CP": 0,
+      "nsplit": 11,
+      "rel_error": 0,
+      "xerror": 0.0752,
+      "xstd": 0.0233
+    }
+  ],
+  "models": {
+    "full": {
+      "train_accuracy": 1,
+      "test_accuracy": 0.9712,
+      "n_leaves": 12,
+      "n_splits": 11,
+      "confusion_matrix": [
+        [
+          44,
+          1,
+          0
+        ],
+        [
+          2,
+          20,
+          0
+        ],
+        [
+          0,
+          0,
+          37
+        ]
+      ]
+    },
+    "pre_pruned": {
+      "train_accuracy": 0.9623,
+      "test_accuracy": 0.9712,
+      "n_leaves": 4,
+      "n_splits": 3,
+      "confusion_matrix": [
+        [
+          45,
+          2,
+          0
+        ],
+        [
+          1,
+          19,
+          0
+        ],
+        [
+          0,
+          0,
+          37
+        ]
+      ]
+    },
+    "pruned_1se": {
+      "train_accuracy": 0.9623,
+      "test_accuracy": 0.9712,
+      "n_leaves": 4,
+      "n_splits": 3,
+      "confusion_matrix": [
+        [
+          45,
+          2,
+          0
+        ],
+        [
+          1,
+          19,
+          0
+        ],
+        [
+          0,
+          0,
+          37
+        ]
+      ]
+    }
+  }
+}

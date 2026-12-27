@@ -1,0 +1,380 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import StatusBadge from '../../components/StatusBadge.astro';
+import { instructors, statusLegend } from '../../data/instructors';
+import { mainSemesterItems, crossCourseItems, SUPPLEMENTARY_LABEL } from '../../data/coursework';
+
+const statusCodes = ['all', 'A', 'B', 'C', 'E', 'F'] as const;
+---
+
+<BaseLayout
+  title="課程作品總覽｜五位教師全學期盤點（W01–W16）"
+  description="115-1 機器學習（DTG0013027）五位教師全學期課業盤點與可篩選實證索引，含 Status A–F 定義與獨立補充實跑標記。"
+  currentPath="/coursework/"
+>
+  <section class="section">
+    <div class="container">
+      <span class="eyebrow">五位教師課業盤點與整理 · 35% 評分核心</span>
+      <h1>課程作品總覽（W01–W16）</h1>
+      <p class="lead coursework-lead">
+        完整收錄蔡嘉仁、游鎮瑋、盧宏益、龔一鴻、吳周駿五位共授教師單元（以及 W06 統計分類模組），所有單元皆採用 W01 五段式報告結構；缺漏輸出之單元以 <code>{SUPPLEMENTARY_LABEL}</code> 明確區隔，鄰近課程產出則置於下方 <strong>Status D 獨立分區</strong>。
+      </p>
+
+      <details class="legend-details">
+        <summary>展開 Status A–F 誠實盤點分類定義（點此查看）</summary>
+        <div class="legend-grid">
+          {statusLegend.map((st) => (
+            <div class="legend-item">
+              <strong class="tabular-nums">Status {st.code} · {st.label}</strong>
+              <p>{st.description}</p>
+            </div>
+          ))}
+        </div>
+      </details>
+
+      <div class="filter-panel card" data-coursework-filter-root>
+        <div class="filter-controls">
+          <div class="filter-group">
+            <label class="filter-label" for="filter-instructor">依授課教師／模組篩選</label>
+            <select id="filter-instructor" class="filter-select">
+              <option value="all">全部教師與模組（{mainSemesterItems.length} 週單元）</option>
+              {instructors.map((inst) => (
+                <option value={inst.id}>
+                  {inst.name}（{inst.weeks.join(', ')}）
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div class="filter-group">
+            <span class="filter-label">依完成狀態篩選</span>
+            <div class="status-pills" role="group" aria-label="狀態篩選按鈕">
+              {statusCodes.map((code) => (
+                <button
+                  type="button"
+                  class:list={['filter-pill', { 'is-active': code === 'all' }]}
+                  data-status-filter={code}
+                  aria-pressed={code === 'all' ? 'true' : 'false'}
+                >
+                  {code === 'all' ? '全部狀態' : `Status ${code}`}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div class="filter-meta">
+            <span>顯示 <strong class="tabular-nums" data-visible-count>{mainSemesterItems.length}</strong> / {mainSemesterItems.length} 項主課程單元</span>
+            <button type="button" class="btn btn-secondary btn-sm" data-filter-reset>重設篩選</button>
+          </div>
+        </div>
+
+        <div class="grid grid-2 cards-grid">
+          {mainSemesterItems.map((item) => (
+            <article
+              class="card card-interactive cw-card"
+              data-coursework-card
+              data-instructor={item.instructorId}
+              data-status={item.status}
+            >
+              <div class="cw-top">
+                <span class="week-tag tabular-nums">{item.weekCode} · {item.dateLabel}</span>
+                <span class="cw-instructor">{item.instructorName}</span>
+              </div>
+
+              <h2 class="cw-title">
+                <a href={`/coursework/${item.slug}/`}>{item.title}</a>
+              </h2>
+              <p class="cw-subtitle">{item.subtitle}</p>
+              <p class="cw-summary">{item.summary}</p>
+
+              <StatusBadge status={item.status} isSupplementary={item.isSupplementary} compact={true} />
+
+              <div class="cw-metrics">
+                {item.metrics.slice(0, 2).map((m) => (
+                  <div class="cw-metric-chip">
+                    <span class="chip-label">{m.label}</span>
+                    <strong class="chip-val tabular-nums">{m.value}</strong>
+                  </div>
+                ))}
+              </div>
+
+              <div class="cw-footer">
+                <a class="inline-link" href={`/coursework/${item.slug}/`}>開啟完整五段式頁面 →</a>
+                {item.githubRepo && (
+                  <a class="badge" href={item.githubRepo.url} target="_blank" rel="noopener noreferrer">
+                    {item.githubRepo.label}
+                  </a>
+                )}
+              </div>
+            </article>
+          ))}
+        </div>
+
+        <div class="empty-state callout" data-empty-state hidden>
+          <strong>沒有符合目前篩選條件的課程單元</strong>
+          <p class="muted">請更換狀態或教師條件，或點擊上方「重設篩選」顯示全部 {mainSemesterItems.length} 個週次。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="cross-course-section" class="section section-alt">
+    <div class="container">
+      <span class="eyebrow">Status D · 跨課程關聯作品獨立分區</span>
+      <h2>鄰近資料探勘課程延伸作品</h2>
+      <p class="lead cross-lead">
+        以下兩項實作源自《巨量資料／資訊探勘》課程，與本學期機器學習方法論（如特徵標準化與關聯分析）高度互補；依盤點誠信原則單獨列出，不列入《115-1 機器學習》每週計分作業。
+      </p>
+
+      <div class="grid grid-2">
+        {crossCourseItems.map((item) => (
+          <article class="card card-interactive cw-card">
+            <div class="cw-top">
+              <span class="week-tag tabular-nums">{item.weekCode}</span>
+              <span class="cw-instructor">{item.crossCourseName}</span>
+            </div>
+            <h3 class="cw-title">
+              <a href={`/coursework/${item.slug}/`}>{item.title}</a>
+            </h3>
+            <p class="cw-summary">{item.summary}</p>
+            <StatusBadge status={item.status} isCrossCourse={true} />
+            <div class="cw-metrics">
+              {item.metrics.slice(0, 2).map((m) => (
+                <div class="cw-metric-chip">
+                  <span class="chip-label">{m.label}</span>
+                  <strong class="chip-val tabular-nums">{m.value}</strong>
+                </div>
+              ))}
+            </div>
+            <a class="inline-link" href={`/coursework/${item.slug}/`}>閱讀詳情 →</a>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  import '../../scripts/courseworkFilter';
+</script>
+
+<style>
+  .coursework-lead,
+  .cross-lead {
+    margin-top: var(--space-3);
+    margin-bottom: var(--space-6);
+    max-width: 72ch;
+  }
+
+  .legend-details {
+    margin-bottom: var(--space-6);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-surface-muted);
+    padding: var(--space-4);
+  }
+
+  .legend-details summary {
+    cursor: pointer;
+    font-weight: 650;
+    font-size: var(--text-sm);
+    color: var(--color-text);
+  }
+
+  .legend-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+    gap: var(--space-4);
+    margin-top: var(--space-4);
+  }
+
+  .legend-item {
+    font-size: var(--text-xs);
+    color: var(--color-text-secondary);
+  }
+
+  .legend-item strong {
+    display: block;
+    color: var(--color-text);
+    margin-bottom: 0.2rem;
+  }
+
+  .filter-panel {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+  }
+
+  .filter-controls {
+    display: grid;
+    gap: var(--space-4);
+    padding-bottom: var(--space-5);
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .filter-group {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+
+  .filter-label {
+    font-size: var(--text-xs);
+    font-weight: 650;
+    color: var(--color-text-muted);
+  }
+
+  .filter-select {
+    max-width: 420px;
+    padding: 0.55rem 0.85rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--color-border-strong);
+    background: var(--color-bg);
+    font-size: var(--text-sm);
+  }
+
+  .status-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  .filter-pill {
+    padding: 0.38rem 0.85rem;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--color-border-strong);
+    background: var(--color-bg);
+    font-size: var(--text-xs);
+    font-weight: 600;
+    color: var(--color-text-secondary);
+    cursor: pointer;
+  }
+
+  .filter-pill.is-active {
+    background: var(--color-text);
+    color: #ffffff;
+    border-color: var(--color-text);
+  }
+
+  .filter-meta {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-3);
+    font-size: var(--text-sm);
+  }
+
+  .btn-sm {
+    padding: 0.4rem 0.9rem;
+    font-size: var(--text-xs);
+  }
+
+  .cards-grid {
+    gap: var(--space-5);
+  }
+
+  .cw-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    min-width: 0;
+  }
+
+  .cw-card[hidden] {
+    display: none;
+  }
+
+  .cw-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-2);
+    flex-wrap: wrap;
+  }
+
+  .week-tag {
+    font-size: var(--text-xs);
+    font-weight: 700;
+    color: var(--color-accent);
+    background: var(--color-accent-soft);
+    padding: 0.2rem 0.65rem;
+    border-radius: var(--radius-pill);
+  }
+
+  .cw-instructor {
+    font-size: var(--text-xs);
+    font-weight: 600;
+    color: var(--color-text-muted);
+  }
+
+  .cw-title {
+    font-size: var(--text-xl);
+    line-height: 1.3;
+  }
+
+  .cw-title a {
+    color: var(--color-text);
+  }
+
+  .cw-title a:hover {
+    color: var(--color-accent);
+  }
+
+  .cw-subtitle {
+    font-size: var(--text-xs);
+    font-weight: 600;
+    color: var(--color-text-muted);
+  }
+
+  .cw-summary {
+    font-size: var(--text-sm);
+    color: var(--color-text-secondary);
+    flex-grow: 1;
+  }
+
+  .cw-metrics {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: var(--space-2);
+  }
+
+  .cw-metric-chip {
+    padding: var(--space-3);
+    border-radius: var(--radius-sm);
+    background: var(--color-surface-muted);
+    border: 1px solid var(--color-border);
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+  }
+
+  .chip-label {
+    font-size: 0.7rem;
+    color: var(--color-text-muted);
+  }
+
+  .chip-val {
+    font-size: var(--text-sm);
+    color: var(--color-text);
+  }
+
+  .cw-footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-2);
+    padding-top: var(--space-2);
+    border-top: 1px solid var(--color-border);
+  }
+
+  .inline-link {
+    font-size: var(--text-sm);
+    font-weight: 600;
+  }
+
+  .empty-state {
+    text-align: center;
+  }
+</style>

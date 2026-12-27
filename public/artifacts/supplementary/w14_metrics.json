@@ -1,0 +1,80 @@
+{
+  "experiment": "w14_cnn_filters",
+  "tensorflow_version": "2.22.0",
+  "part_a_filters": {
+    "vertical_edge": {
+      "kernel_sum": 0.0,
+      "output_mean": 0.0,
+      "output_std": 0.8949,
+      "output_max": 3.32
+    },
+    "horizontal_edge": {
+      "kernel_sum": 0.0,
+      "output_mean": 0.0,
+      "output_std": 0.9145,
+      "output_max": 3.32
+    },
+    "box_blur": {
+      "kernel_sum": 1.0,
+      "output_mean": 0.257,
+      "output_std": 0.2505,
+      "output_max": 0.95
+    },
+    "sharpen": {
+      "kernel_sum": 1.0,
+      "output_mean": 0.257,
+      "output_std": 0.6029,
+      "output_max": 3.44
+    },
+    "two_layer_stacked": {
+      "output_mean": 0.1801,
+      "output_std": 0.8491,
+      "output_max": 7.47,
+      "active_fraction": 0.0701
+    }
+  },
+  "part_b_keras_cnn": {
+    "dataset": "procedural_4_shapes_28x28",
+    "classes": [
+      "circle",
+      "square",
+      "cross",
+      "triangle"
+    ],
+    "n_train": 600,
+    "n_val": 160,
+    "n_test": 200,
+    "epochs": 12,
+    "trainable_params": 55140,
+    "final_train_accuracy": 1.0,
+    "final_val_accuracy": 1.0,
+    "test_loss": 0.0108,
+    "test_accuracy": 0.995,
+    "confusion_matrix": [
+      [
+        50,
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        49,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        50,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        50
+      ]
+    ]
+  }
+}

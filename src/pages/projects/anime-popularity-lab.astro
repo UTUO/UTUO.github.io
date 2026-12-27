@@ -1,0 +1,470 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import MetricCard from '../../components/MetricCard.astro';
+import PipelineDiagram from '../../components/PipelineDiagram.astro';
+import SvgBarChart from '../../components/SvgBarChart.astro';
+import StaticScenarioBox from '../../components/StaticScenarioBox.astro';
+import { animeLabData } from '../../data/animeLab';
+
+const modelMaeChartData = animeLabData.frozenModels.map((m) => ({
+  label: m.id === 'N1' ? 'N1 · MLP (S+T)' : m.name.split(' · ')[0] + ' · ' + m.name.split(' · ')[1],
+  value: m.mae,
+  displayValue: `${m.mae.toFixed(4)} (R² ${m.r2.toFixed(4)})`,
+  highlight: m.isRecommended || m.id === 'R1',
+}));
+
+const bootstrapChartData = animeLabData.bootstrapResults.map((b) => ({
+  label: b.comparison.split('（')[0],
+  value: b.deltaMae,
+  displayValue: `+${b.deltaMae.toFixed(4)} (-${b.pctReduction.toFixed(2)}%)`,
+  highlight: b.isPrimary,
+}));
+---
+
+<BaseLayout
+  title="Anime Popularity Lab｜獨立資料分析專題（15 節完整實證）"
+  description="蕭仲恩獨立研究：以日本 TV 動畫劇情簡介 768 維語意向量與結構特徵進行防洩漏對數人氣估計（N=912 凍結盲測＋v2 訓練池延伸驗證）。"
+  currentPath="/projects/anime-popularity-lab/"
+>
+  <section class="section">
+    <div class="container apl-container">
+      <header class="apl-hero card">
+        <span class="eyebrow">獨立資料分析專題 · 15% 評分核心</span>
+        <h1>{animeLabData.title}</h1>
+        <p class="lead">{animeLabData.subtitle}</p>
+
+        <div class="apl-badges">
+          <span class="badge badge-accent">{animeLabData.versionLabel}</span>
+          <span class="badge badge-warning">圖片模態：STOPPED_DEFERRED</span>
+        </div>
+
+        <div class="callout callout-accent">
+          <strong>01｜研究動機、跨課程定位與真實任務界定：</strong>
+          {animeLabData.originDisclosure}
+          目標為估計已播畢日本 TV 動畫之累積對數人氣 <code>y = ln(1 + Members)</code>，明確界定為<strong>回溯人氣估計</strong>，而非開播前預測或收視率預測。
+          <div class="pilot-note muted">{animeLabData.pilotExclusionNote}</div>
+        </div>
+      </header>
+
+      <div class="grid grid-4">
+        {animeLabData.headlineMetrics.map((m) => (
+          <MetricCard label={m.label} value={m.value} detail={m.detail} tone={m.tone} />
+        ))}
+      </div>
+
+      <!-- Sections 2 & 3 -->
+      <section class="grid grid-2">
+        <div class="card sec-card">
+          <span class="sec-kicker">02 · 資料來源與納排漏斗（5,249 → 4,672）</span>
+          <h2>嚴謹樣本清洗與系列歸併</h2>
+          <p class="sec-intro">
+            整合 <code>moviebrain01/anime-dataset-2025</code>（CC BY 4.0）與 AniList <code>idMal</code> 原產地查證，排除先導研究 319 個系列群組並合併跨群同文，確立 4,672 部／3,341 群組母體。
+          </p>
+          <PipelineDiagram
+            title="資料納排與群組隔離漏斗"
+            subtitle="28,858 原始列 → 4,672 凍結樣本（3,760 訓練 / 912 盲測）"
+            steps={animeLabData.funnelSteps}
+          />
+        </div>
+
+        <div class="card sec-card">
+          <span class="sec-kicker">03–04 · 防洩漏設計、後設標籤揭露與影像停損</span>
+          <h2>系列家族隔離與方法學紅線</h2>
+          <div class="controls-list">
+            {animeLabData.leakageControls.map((ctrl) => (
+              <div class="control-item">
+                <strong>{ctrl.title}</strong>
+                <p>{ctrl.detail}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <!-- Sections 5 & 6 -->
+      <section class="card sec-card">
+        <span class="sec-kicker">05–06 · 特徵工程、語意嵌入與測試前凍結程序</span>
+        <h2>43 維結構化欄位與凍結雙文字編碼器</h2>
+        <div class="grid grid-3 feat-grid">
+          <div class="feat-box">
+            <strong>{animeLabData.featureEngineering.structuredDims}</strong>
+            <p>{animeLabData.featureEngineering.structuredDesc}</p>
+          </div>
+          {animeLabData.featureEngineering.textEncoders.map((enc) => (
+            <div class="feat-box">
+              <strong>{enc.code} · {enc.name}（{enc.dims}）</strong>
+              <p>{enc.desc}</p>
+            </div>
+          ))}
+        </div>
+        <div class="callout">
+          <strong>測試揭露前凍結程序（Commit 凍結鎖定）：</strong>
+          7 組模型（<code>B0–B3, R1, N0, N1</code>）皆僅於訓練池 3 折 GroupKFold 與折內 15% 群組早停調校；依據 CV MAE（<code>0.961117</code>）鎖定推薦模型 <code>N1</code>（MLP <code>64→32</code> GELU, <code>dropout=0.1</code>, <code>lr=0.0003</code>, <code>epochs=55</code>）並凍結 <code>manifest.json</code> 後，始執行唯一一次盲測評估。
+        </div>
+      </section>
+
+      <!-- Section 7 -->
+      <section class="card sec-card">
+        <span class="sec-kicker">07 · 凍結盲測集主結果（N = 912, G = 669）</span>
+        <h2>七模型評估指標與 N1 vs. R1 方法學判讀</h2>
+        <p class="sec-intro">
+          所有數字直接核對自凍結輸出 <code>runs/final_v1_001/metrics/metrics.csv</code>（6,384 筆逐筆預測）。值得注意的是：<code>N1</code>（MAE <code>0.9115</code>）與線性 <code>R1</code>（MAE <code>0.9126</code>, RMSE <code>1.1658</code>）差距僅 <code>0.0011</code>，證實效能躍升主要源自 768 維高品質語意嵌入向量，而非盲目堆疊神經網路複雜度。
+        </p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>模型代碼</th>
+                <th>特徵集合</th>
+                <th>Test MAE</th>
+                <th>Test RMSE</th>
+                <th>Test R²</th>
+                <th>模型設定與判讀</th>
+              </tr>
+            </thead>
+            <tbody>
+              {animeLabData.frozenModels.map((m) => (
+                <tr class:list={[{ 'row-highlight': m.isRecommended }]}>
+                  <td><strong>{m.name}</strong></td>
+                  <td>{m.featureSet}</td>
+                  <td class="tabular-nums"><strong>{m.mae.toFixed(4)}</strong></td>
+                  <td class="tabular-nums">{m.rmse.toFixed(4)}</td>
+                  <td class="tabular-nums">{m.r2.toFixed(4)}</td>
+                  <td>{m.note}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        <SvgBarChart
+          title="凍結盲測集 7 模型 Test MAE 對照（N=912, G=669）"
+          subtitle="加入 EmbeddingGemma 2 (768d) 的 R1 與 N1 大幅降低對數人氣絕對誤差"
+          unitLabel="MAE（越低越好）"
+          lowerIsBetter={true}
+          data={modelMaeChartData}
+        />
+      </section>
+
+      <!-- Section 8 -->
+      <section class="card sec-card">
+        <span class="sec-kicker">08 · 配對群組 Bootstrap 統計檢定（2,000 次, seed = 42）</span>
+        <h2>整群重抽樣 95% 信賴區間驗證語意淨增益</h2>
+        <p class="sec-intro">
+          因為同一系列家族內作品具相關性，逐筆重抽樣會低估變異數；本研究實作以系列群組（669 群）為單位之配對重抽樣（<code>2,000</code> 次），確認所有主要對比之 95% CI 均嚴格遠離 0。
+        </p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>對照組（Control − Added）</th>
+                <th>假設類型</th>
+                <th>ΔMAE</th>
+                <th>誤差降幅 (%)</th>
+                <th>95% 群組 Bootstrap CI</th>
+              </tr>
+            </thead>
+            <tbody>
+              {animeLabData.bootstrapResults.map((b) => (
+                <tr class:list={[{ 'row-highlight': b.isPrimary }]}>
+                  <td>
+                    <strong>{b.comparison}</strong>
+                    <div class="muted table-sub">{b.description}</div>
+                  </td>
+                  <td>
+                    <span class:list={['badge', b.isPrimary ? 'badge-success' : '']}>
+                      {b.isPrimary ? 'Primary 檢定' : '輔助對照'}
+                    </span>
+                  </td>
+                  <td class="tabular-nums"><strong>+{b.deltaMae.toFixed(4)}</strong></td>
+                  <td class="tabular-nums">-{b.pctReduction.toFixed(2)}%</td>
+                  <td class="tabular-nums">[+{b.ciLower.toFixed(4)}, +{b.ciUpper.toFixed(4)}]</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        <SvgBarChart
+          title="配對群組 Bootstrap ΔMAE 絕對改善量（2,000 次重抽樣）"
+          subtitle="B0→B1 反映結構欄位資訊量；B2→B3 與 N0→N1 為控制結構後加入語意嵌入之純淨增益"
+          unitLabel="ΔMAE"
+          data={bootstrapChartData}
+        />
+      </section>
+
+      <!-- Sections 9, 10, 11 -->
+      <section class="card sec-card">
+        <span class="sec-kicker">09–11 · v2 訓練池實證延伸（final_v2_001，嚴格零窺視測試集）</span>
+        <h2>經驗殘差區間（F03）、語意檢索（F04）與去獎項評分預測（F07）</h2>
+        <div class="grid grid-3 v2-grid">
+          <article class="v2-box">
+            <h3>{animeLabData.v2Extensions.f03.title}</h3>
+            <ul class="clean-list tabular-nums">
+              <li><strong>N1 三折 OOF MAE</strong>：{animeLabData.v2Extensions.f03.oofMae}</li>
+              <li><strong>80% 經驗殘差區間</strong>：{animeLabData.v2Extensions.f03.interval80}</li>
+              <li><strong>90% 經驗殘差區間</strong>：{animeLabData.v2Extensions.f03.interval90}</li>
+            </ul>
+            <p class="muted v2-note">{animeLabData.v2Extensions.f03.eraNote}</p>
+          </article>
+
+          <article class="v2-box">
+            <h3>{animeLabData.v2Extensions.f04.title}</h3>
+            <ul class="clean-list tabular-nums">
+              <li><strong>同系列餘弦相似度</strong>：{animeLabData.v2Extensions.f04.sameSeriesCosine}</li>
+              <li><strong>隨機跨系列相似度</strong>：{animeLabData.v2Extensions.f04.randomCrossCosine}</li>
+              <li><strong>同系列辨識 AUC-ROC</strong>：{animeLabData.v2Extensions.f04.aucRoc}</li>
+              <li><strong>Cliff's δ 效應量</strong>：{animeLabData.v2Extensions.f04.cliffsDelta}</li>
+            </ul>
+            <p class="muted v2-note">{animeLabData.v2Extensions.f04.note}</p>
+          </article>
+
+          <article class="v2-box">
+            <h3>{animeLabData.v2Extensions.f07.title}</h3>
+            <p class="v2-note">{animeLabData.v2Extensions.f07.poolDesc}</p>
+            <ul class="clean-list tabular-nums">
+              <li>{animeLabData.v2Extensions.f07.track1}</li>
+              <li>{animeLabData.v2Extensions.f07.track2}</li>
+            </ul>
+          </article>
+        </div>
+      </section>
+
+      <!-- Section 12 -->
+      <section class="card sec-card">
+        <span class="sec-kicker">12 · P2 邊界決策與 APL 2.0 本機效能實測</span>
+        <h2>系統架構與 Apple Silicon M1 16 GB 實測基準</h2>
+        <p class="sec-intro">{animeLabData.systemPerformance.architecture}</p>
+        <div class="grid grid-4">
+          {animeLabData.systemPerformance.m1Benchmarks.map((b) => (
+            <MetricCard label={b.label} value={b.value} detail={b.detail} tone="accent" />
+          ))}
+        </div>
+        <div class="p2-list">
+          <strong>P2 評估決策紀錄：</strong>
+          <ul>
+            {animeLabData.systemPerformance.p2Decisions.map((d) => (
+              <li>{d}</li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <!-- Section 13: Static Interactive Scenario Box + Screenshots -->
+      <section class="card sec-card">
+        <span class="sec-kicker">13 · 靜態互動式情境對照與實機截圖展示</span>
+        <h2>控制結構欄位，觀察劇情語意改寫之模型敏感度</h2>
+        <StaticScenarioBox cases={animeLabData.scenarios} />
+
+        <h3 class="screens-heading">APL 2.0 脫敏實機操作截圖（僅原創案例與合成佔位封面）</h3>
+        <div class="grid grid-2">
+          {animeLabData.screenshots.map((shot) => (
+            <figure class="figure-frame">
+              <img src={shot.src} alt={shot.alt} loading="lazy" />
+              <figcaption class="figure-caption">{shot.caption}</figcaption>
+            </figure>
+          ))}
+        </div>
+      </section>
+
+      <!-- Sections 14 & 15 -->
+      <section class="grid grid-2">
+        <div class="card sec-card">
+          <span class="sec-kicker">14 · 獨立品質稽核與五項方法學限制</span>
+          <h2>外部獨立重算驗證與誠實限制揭露</h2>
+          <div class="callout callout-accent audit-box">
+            <div><strong>稽核依據：</strong>{animeLabData.independentAudit.reviewerDoc}</div>
+            <div><strong>指標重算誤差：</strong>{animeLabData.independentAudit.metricsError}</div>
+            <div><strong>Bootstrap 重算誤差：</strong>{animeLabData.independentAudit.bootstrapError}</div>
+          </div>
+          <ul class="clean-list">
+            {animeLabData.independentAudit.limitations.map((lim) => (
+              <li>{lim}</li>
+            ))}
+          </ul>
+        </div>
+
+        <div class="card sec-card">
+          <span class="sec-kicker">15 · 開源邊界與本機 Web App 操作指引</span>
+          <h2>公開發布防護與離線啟動方式</h2>
+          <p class="sec-intro">{animeLabData.openSourceBoundary.releaseCandidateNote}</p>
+          <div class="repro-label">本機雙擊或 CLI 啟動指令（離線模式）</div>
+          <pre><code>{animeLabData.openSourceBoundary.localCommands.join('\n')}</code></pre>
+          <div class="callout">
+            <strong>備援展示說明：</strong>{animeLabData.openSourceBoundary.backupVideoNote}
+          </div>
+        </div>
+      </section>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .apl-container {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+  }
+
+  .apl-hero {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+
+  .apl-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  .pilot-note {
+    margin-top: var(--space-2);
+    font-size: var(--text-xs);
+  }
+
+  .grid-4 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+    gap: var(--space-4);
+  }
+
+  .sec-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    min-width: 0;
+  }
+
+  .sec-kicker {
+    font-size: var(--text-xs);
+    font-weight: 700;
+    color: var(--color-accent);
+    letter-spacing: 0.04em;
+  }
+
+  .sec-card h2 {
+    font-size: var(--text-2xl);
+  }
+
+  .sec-intro {
+    font-size: var(--text-sm);
+    color: var(--color-text-secondary);
+  }
+
+  .controls-list {
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  .control-item {
+    padding: var(--space-3) var(--space-4);
+    background: var(--color-surface-muted);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    font-size: var(--text-sm);
+  }
+
+  .control-item strong {
+    display: block;
+    color: var(--color-text);
+    margin-bottom: 0.2rem;
+  }
+
+  .control-item p {
+    color: var(--color-text-secondary);
+    font-size: var(--text-xs);
+    line-height: 1.5;
+  }
+
+  .feat-grid {
+    gap: var(--space-4);
+  }
+
+  .feat-box {
+    padding: var(--space-4);
+    border-radius: var(--radius-md);
+    background: var(--color-surface-muted);
+    border: 1px solid var(--color-border);
+    font-size: var(--text-sm);
+  }
+
+  .feat-box strong {
+    display: block;
+    margin-bottom: 0.3rem;
+  }
+
+  .feat-box p {
+    color: var(--color-text-secondary);
+    font-size: var(--text-xs);
+  }
+
+  .row-highlight {
+    background: var(--color-accent-soft);
+  }
+
+  .table-sub {
+    font-size: var(--text-xs);
+    margin-top: 0.15rem;
+  }
+
+  .v2-grid {
+    gap: var(--space-4);
+  }
+
+  .v2-box {
+    padding: var(--space-4);
+    border-radius: var(--radius-md);
+    border: 1px solid var(--color-border);
+    background: var(--color-surface-muted);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+
+  .v2-box h3 {
+    font-size: var(--text-base);
+    color: var(--color-text);
+  }
+
+  .clean-list {
+    display: grid;
+    gap: var(--space-2);
+    font-size: var(--text-sm);
+    color: var(--color-text-secondary);
+  }
+
+  .v2-note {
+    font-size: var(--text-xs);
+  }
+
+  .p2-list {
+    font-size: var(--text-sm);
+    color: var(--color-text-secondary);
+  }
+
+  .p2-list ul {
+    margin-top: var(--space-2);
+    display: grid;
+    gap: 0.35rem;
+  }
+
+  .screens-heading {
+    font-size: var(--text-lg);
+    margin-top: var(--space-3);
+  }
+
+  .audit-box {
+    display: grid;
+    gap: 0.3rem;
+    font-size: var(--text-sm);
+  }
+
+  .repro-label {
+    font-size: var(--text-xs);
+    font-weight: 650;
+    color: var(--color-text-muted);
+  }
+</style>

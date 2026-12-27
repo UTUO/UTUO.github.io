@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.astro/
+docs/
+prep/
+AGENTS.md
+README.md
+.DS_Store
+*.log
+tests/screenshots/
+__pycache__/
+*.pyc

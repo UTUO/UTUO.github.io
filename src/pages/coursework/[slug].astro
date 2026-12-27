@@ -1,0 +1,325 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import StatusBadge from '../../components/StatusBadge.astro';
+import MetricCard from '../../components/MetricCard.astro';
+import SvgBarChart from '../../components/SvgBarChart.astro';
+import { courseworkItems } from '../../data/coursework';
+import type { CourseworkItem } from '../../data/schema';
+
+export function getStaticPaths() {
+  return courseworkItems.map((item, idx) => ({
+    params: { slug: item.slug },
+    props: {
+      item,
+      prevItem: idx > 0 ? courseworkItems[idx - 1] : null,
+      nextItem: idx < courseworkItems.length - 1 ? courseworkItems[idx + 1] : null,
+    },
+  }));
+}
+
+export interface Props {
+  item: CourseworkItem;
+  prevItem: CourseworkItem | null;
+  nextItem: CourseworkItem | null;
+}
+
+const { item, prevItem, nextItem } = Astro.props;
+---
+
+<BaseLayout
+  title={`${item.weekCode} ${item.title}｜蕭仲恩機器學習作品集`}
+  description={item.summary}
+  currentPath={`/coursework/${item.slug}/`}
+>
+  <article class="section">
+    <div class="container detail-container">
+      <nav class="breadcrumb" aria-label="麵包屑導覽">
+        <a href="/coursework/">← 返回課程作品總覽</a>
+        <span aria-hidden="true">/</span>
+        <span class="tabular-nums">{item.weekCode}</span>
+      </nav>
+
+      <header class="detail-header card">
+        <div class="detail-meta-row">
+          <span class="badge badge-accent tabular-nums">{item.weekCode} · {item.dateLabel}</span>
+          <span class="badge">授課教師／來源：{item.instructorName}</span>
+          {item.githubRepo && (
+            <a class="badge" href={item.githubRepo.url} target="_blank" rel="noopener noreferrer">
+              GitHub：{item.githubRepo.label} ↗
+            </a>
+          )}
+        </div>
+
+        <h1>{item.title}</h1>
+        <p class="lead">{item.subtitle}</p>
+
+        <StatusBadge
+          status={item.status}
+          isSupplementary={item.isSupplementary}
+          isCrossCourse={item.isCrossCourse}
+        />
+
+        {item.isSupplementary && item.supplementaryNote && (
+          <div class="callout callout-warning supp-banner">
+            <strong>誠實標記：</strong>{item.supplementaryNote}。所有補充實跑數值與圖表皆來自可重現腳本之真實本機執行輸出，絕不冒充原課堂過去繳交檔案。
+          </div>
+        )}
+
+        {item.isCrossCourse && (
+          <div class="callout callout-accent supp-banner">
+            <strong>跨課程界線聲明：</strong>本作品屬 {item.crossCourseName} 產出（Status D），獨立列示於此以供方法論對照，不列入《115-1 機器學習》各週作業計數。
+          </div>
+        )}
+      </header>
+
+      <section class="metrics-strip" aria-label="核心指標摘要">
+        <div class="grid grid-4">
+          {item.metrics.map((m) => (
+            <MetricCard label={m.label} value={m.value} detail={m.detail} tone={m.tone} />
+          ))}
+        </div>
+      </section>
+
+      <div class="five-sections">
+        <section class="card template-section">
+          <span class="sec-num">01</span>
+          <h2>1. 問題背景</h2>
+          <p class="prose-text">{item.sections.background}</p>
+        </section>
+
+        <section class="card template-section">
+          <span class="sec-num">02</span>
+          <h2>2. 方法重點</h2>
+          <ul class="detail-list">
+            {item.sections.method.map((line) => (
+              <li>{line}</li>
+            ))}
+          </ul>
+        </section>
+
+        <section class="card template-section">
+          <span class="sec-num">03</span>
+          <h2>3. 實作紀錄</h2>
+          <ul class="detail-list">
+            {item.sections.implementation.map((line) => (
+              <li>{line}</li>
+            ))}
+          </ul>
+          {item.reproducibilityCmd && (
+            <div class="repro-box">
+              <div class="repro-label">可重現離線執行指令（無硬編碼私密路徑）</div>
+              <pre><code>{item.reproducibilityCmd}</code></pre>
+            </div>
+          )}
+        </section>
+
+        <section class="card template-section">
+          <span class="sec-num">04</span>
+          <h2>4. 結果解讀（含圖表與指標）</h2>
+          <ul class="detail-list">
+            {item.sections.results.map((line) => (
+              <li>{line}</li>
+            ))}
+          </ul>
+
+          {item.chart && (
+            <div class="chart-wrap">
+              <SvgBarChart
+                title={item.chart.title}
+                subtitle={item.chart.subtitle}
+                unitLabel={item.chart.unitLabel}
+                lowerIsBetter={item.chart.lowerIsBetter}
+                data={item.chart.data}
+              />
+            </div>
+          )}
+
+          {item.figures.length > 0 && (
+            <div class="figures-grid">
+              {item.figures.map((fig) => (
+                <figure class="figure-frame">
+                  <img src={fig.src} alt={fig.alt} loading="lazy" />
+                  <figcaption class="figure-caption">{fig.caption}</figcaption>
+                </figure>
+              ))}
+            </div>
+          )}
+        </section>
+
+        <section class="card template-section">
+          <span class="sec-num">05</span>
+          <h2>5. 反思修正（含限制與下一步）</h2>
+          <ul class="detail-list">
+            {item.sections.reflection.map((line) => (
+              <li>{line}</li>
+            ))}
+          </ul>
+        </section>
+      </div>
+
+      <nav class="pager-nav" aria-label="上下週單元導覽">
+        {prevItem ? (
+          <a class="card card-interactive pager-link" href={`/coursework/${prevItem.slug}/`}>
+            <span class="pager-dir">← 上一個單元</span>
+            <strong>{prevItem.weekCode} · {prevItem.title}</strong>
+          </a>
+        ) : (
+          <span />
+        )}
+        {nextItem && (
+          <a class="card card-interactive pager-link pager-next" href={`/coursework/${nextItem.slug}/`}>
+            <span class="pager-dir">下一個單元 →</span>
+            <strong>{nextItem.weekCode} · {nextItem.title}</strong>
+          </a>
+        )}
+      </nav>
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .detail-container {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+    min-width: 0;
+  }
+
+  .breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+    flex-wrap: wrap;
+  }
+
+  .detail-header {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    min-width: 0;
+  }
+
+  .detail-meta-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  .supp-banner {
+    font-size: var(--text-sm);
+  }
+
+  .grid-4 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+    gap: var(--space-4);
+  }
+
+  .five-sections {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-5);
+    min-width: 0;
+  }
+
+  .template-section {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .sec-num {
+    font-size: var(--text-xs);
+    font-weight: 700;
+    color: var(--color-accent);
+    letter-spacing: 0.08em;
+  }
+
+  .template-section h2 {
+    font-size: var(--text-xl);
+  }
+
+  .prose-text,
+  .detail-list {
+    font-size: var(--text-base);
+    color: var(--color-text-secondary);
+    max-width: 75ch;
+  }
+
+  .detail-list {
+    display: grid;
+    gap: var(--space-2);
+  }
+
+  .repro-box {
+    margin-top: var(--space-2);
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .repro-label {
+    font-size: var(--text-xs);
+    font-weight: 600;
+    color: var(--color-text-muted);
+    margin-bottom: var(--space-2);
+  }
+
+  .chart-wrap {
+    margin-top: var(--space-3);
+    min-width: 0;
+    max-width: 100%;
+    overflow-x: auto;
+  }
+
+  .figures-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+    gap: var(--space-5);
+    margin-top: var(--space-3);
+    min-width: 0;
+  }
+
+  .figures-grid .figure-frame {
+    min-width: 0;
+  }
+
+  @media (max-width: 900px) {
+    .figures-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .pager-nav {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+    gap: var(--space-4);
+    margin-top: var(--space-2);
+    min-width: 0;
+  }
+
+  .pager-link {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    color: var(--color-text);
+  }
+
+  .pager-link:hover {
+    text-decoration: none;
+  }
+
+  .pager-next {
+    text-align: right;
+  }
+
+  .pager-dir {
+    font-size: var(--text-xs);
+    font-weight: 600;
+    color: var(--color-accent);
+  }
+</style>

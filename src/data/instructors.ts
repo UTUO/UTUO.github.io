@@ -1,0 +1,73 @@
+import type { Instructor } from './schema';
+
+export const instructors: Instructor[] = [
+  {
+    id: 'tsai-chia-jen',
+    name: '蔡嘉仁',
+    roleLabel: '課程總主持／機器學習導論與類神經網路',
+    weeks: ['W01', 'W11', 'W16'],
+    coreTopics: ['機器學習問題架構', 'GitHub 電子履歷五段模板', '類神經網路概念銜接', '期末整合口頭報告'],
+    summary: '規劃全學期五位教師共授地圖與 GitHub 作品集五段式報告規範（W01/W16），並於 W11 講授類神經網路概念作為深度學習單元的理論橋樑。',
+    courseworkSlugs: ['w01-intro-portfolio', 'w11-neural-networks-gap', 'w16-final-showcase'],
+    isMainInstructor: true,
+  },
+  {
+    id: 'yu-chen-wei',
+    name: '游鎮瑋',
+    roleLabel: '特徵降維與卷積神經網路',
+    weeks: ['W02', 'W14'],
+    coreTopics: ['EDA 與特徵尺度標準化', 'PCA / t-SNE / UMAP 降維', '3×3 卷積濾鏡直覺', 'CNN 遷移學習與小樣本分類'],
+    summary: '涵蓋高維度特徵空間探索（W02）與視覺空間卷積萃取（W14），強調幾何資訊保留與尺度標準化對下游表徵的影響。',
+    courseworkSlugs: ['w02-dim-reduction', 'w14-cnn-filters'],
+    isMainInstructor: true,
+  },
+  {
+    id: 'lu-hung-yi',
+    name: '盧宏益',
+    roleLabel: '樹模型、隨機森林與非監督分群',
+    weeks: ['W03', 'W04', 'W05'],
+    coreTopics: ['R 語言資料操作', 'CART 決策樹與 1-SE 剪枝', 'Random Forest 與 OOB 評估', 'K-means / Ward.D2 與輪廓係數'],
+    summary: '從單一決策樹的過度擬合與複雜度剪枝（W03–W04），進階至隨機森林降低變異數，並以企鵝生態資料驗證 Z-標準化對分群純度的決定性差異（W05）。',
+    courseworkSlugs: ['w03-r-tree-foundations', 'w04-decision-tree', 'w05-rf-clustering'],
+    isMainInstructor: true,
+  },
+  {
+    id: 'kung-yi-hung',
+    name: '龔一鴻',
+    roleLabel: '版本控制實務與集成學習應用',
+    weeks: ['W09', 'W10'],
+    coreTopics: ['Git / GitHub 分支與 PR 協作', '資料洩漏防護', 'CART / Random Forest / XGBoost 迴歸比較', '交叉驗證與誤差視覺化'],
+    summary: '建立可追蹤的工程工作流（W09），並以 MLB 球員對數薪資預測實作示範如何排除目標欄位洩漏並比較線性模型與樹模型集成效能（W10）。',
+    courseworkSlugs: ['w09-git-github', 'w10-ensemble-baseball'],
+    isMainInstructor: true,
+  },
+  {
+    id: 'wu-chou-chun',
+    name: '吳周駿',
+    roleLabel: '序列深度學習與傳統時間序列',
+    weeks: ['W12', 'W15'],
+    coreTopics: ['SimpleRNN / LSTM / GRU 比較', '多變量生理訊號（CGM）預測', 'STL 分解與 SARIMA', 'p > n 小樣本長程預測基準'],
+    summary: '先透過模擬連續血糖資料比較循環神經網路與回看視窗（W12），再以經典 Mauna Loa CO₂ 序列進行 SARIMA 與 LSTM 的公平基準對決（W15）。',
+    courseworkSlugs: ['w12-rnn-cgm', 'w15-timeseries-vs-rnn'],
+    isMainInstructor: true,
+  },
+  {
+    id: 'course-module',
+    name: '課程統計分類模組（W06）',
+    roleLabel: '期中實作模組（延續 R 統計分類課程）',
+    weeks: ['W06'],
+    coreTopics: ['LDA / QDA 判別分析', 'SVM 核函數網格調參', 'WDBC 乳癌 5-PCA 期中實作', '瑞士偽鈔先驗機率與誤判成本'],
+    summary: '原課程投影片與作業題綱未單獨署名授課教師，本站依據檔案實際現況據實標註；包含已繳交之乳癌期中報告、昆蟲 LOOCV 及瑞士紙幣補充實跑。',
+    courseworkSlugs: ['w06-lda-qda-svm'],
+    isMainInstructor: false,
+  },
+];
+
+export const statusLegend = [
+  { code: 'A', label: '完整保留且已驗證', description: '具已繳交或完整實跑程式、表格與圖表，已脫敏整合。' },
+  { code: 'B', label: '有繳交截圖，補齊獨立實跑', description: '原課堂已繳交截圖但缺本機執行輸出，已執行離線補充實跑對齊。' },
+  { code: 'C', label: '教材明確，獨立補充實跑／整合', description: '講義明確但無個人留存輸出，已依課程參數執行可重現補充版或整合呈現。' },
+  { code: 'D', label: '跨課程關聯作品（獨立分區）', description: '屬《巨量資料／資訊探勘》產出，嚴格獨立分區標註，不混充 ML 週次作業。' },
+  { code: 'E', label: '僅課程大綱索引（理論銜接週）', description: '課表記載授課主題但無講義或作業檔，誠實揭露缺口不偽造產物。' },
+  { code: 'F', label: '停課／行政節點', description: '校慶補假停課（W13），用以確保 W12→W14 時間軸精確對齊。' },
+] as const;

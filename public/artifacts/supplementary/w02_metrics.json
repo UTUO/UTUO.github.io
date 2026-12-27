@@ -1,0 +1,85 @@
+{
+  "experiment": "w02_dimred",
+  "penguins_pca": {
+    "n_rows_raw": 344,
+    "n_rows_complete": 343,
+    "species_counts": {
+      "Adelie": 152,
+      "Chinstrap": 68,
+      "Gentoo": 123
+    },
+    "explained_variance_ratio_std": [
+      0.688474,
+      0.192983,
+      0.091117,
+      0.027426
+    ],
+    "pc1_pc2_cumulative_std": 0.881457,
+    "explained_variance_ratio_raw": [
+      0.999891,
+      8e-05,
+      2.5e-05,
+      4e-06
+    ],
+    "silhouette_2d_pca": 0.43,
+    "loadings_pc1_pc2": {
+      "bill_length_mm": {
+        "PC1": 0.4556,
+        "PC2": 0.5967
+      },
+      "bill_depth_mm": {
+        "PC1": -0.4005,
+        "PC2": 0.798
+      },
+      "flipper_length_mm": {
+        "PC1": 0.5758,
+        "PC2": 0.0021
+      },
+      "body_mass_g": {
+        "PC1": 0.5482,
+        "PC2": 0.085
+      }
+    }
+  },
+  "wdbc_tsne": {
+    "n_samples": 569,
+    "n_features": 30,
+    "class_counts": {
+      "malignant": 212,
+      "benign": 357
+    },
+    "methods": {
+      "PCA": {
+        "trustworthiness": 0.874,
+        "silhouette": 0.4377,
+        "explained_variance_2d": 0.6324
+      },
+      "tSNE_perp_5": {
+        "trustworthiness": 0.9355,
+        "silhouette": 0.4247
+      },
+      "tSNE_perp_30": {
+        "trustworthiness": 0.9426,
+        "silhouette": 0.4621
+      },
+      "tSNE_perp_50": {
+        "trustworthiness": 0.9413,
+        "silhouette": 0.51
+      }
+    }
+  },
+  "digits_comparison": {
+    "n_samples": 1797,
+    "n_features": 64,
+    "pca": {
+      "explained_variance_2d": 0.2851,
+      "trustworthiness": 0.8296,
+      "silhouette": 0.1051
+    },
+    "tsne": {
+      "perplexity": 30,
+      "trustworthiness": 0.9917,
+      "silhouette": 0.5553
+    }
+  }
+}

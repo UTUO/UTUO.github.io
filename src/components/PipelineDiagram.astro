@@ -1,0 +1,134 @@
+---
+import type { FunnelStep } from '../data/schema';
+
+export interface Props {
+  title: string;
+  subtitle?: string;
+  steps: FunnelStep[];
+}
+
+const { title, subtitle, steps } = Astro.props;
+---
+
+<section class="pipeline-box" aria-label={title}>
+  <div class="pipeline-head">
+    <h4>{title}</h4>
+    {subtitle && <p class="muted">{subtitle}</p>}
+  </div>
+
+  <ol class="pipeline-steps">
+    {steps.map((step, index) => (
+      <li class="pipeline-step">
+        <div class="step-index tabular-nums">{String(index + 1).padStart(2, '0')}</div>
+        <div class="step-body">
+          <div class="step-top">
+            <strong class="step-stage">{step.stage}</strong>
+            <span class="step-count tabular-nums">{step.count}</span>
+          </div>
+          <p class="step-detail">{step.detail}</p>
+        </div>
+      </li>
+    ))}
+  </ol>
+</section>
+
+<style>
+  .pipeline-box {
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    padding: var(--space-6);
+    box-shadow: var(--shadow-xs);
+    min-width: 0;
+  }
+
+  .pipeline-head {
+    min-width: 0;
+  }
+
+  .pipeline-head h4 {
+    font-size: var(--text-lg);
+    margin-bottom: 0.25rem;
+  }
+
+  .pipeline-head p {
+    font-size: var(--text-sm);
+    margin-bottom: var(--space-5);
+    overflow-wrap: break-word;
+  }
+
+  .pipeline-steps {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: var(--space-3);
+    min-width: 0;
+  }
+
+  .pipeline-step {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--space-4);
+    align-items: start;
+    padding: var(--space-4);
+    border-radius: var(--radius-md);
+    background: var(--color-surface-muted);
+    border: 1px solid var(--color-border);
+    position: relative;
+    min-width: 0;
+  }
+
+  .step-body {
+    min-width: 0;
+  }
+
+  .pipeline-step:last-child {
+    background: var(--color-accent-soft);
+    border-color: rgba(0, 102, 204, 0.22);
+  }
+
+  .step-index {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: var(--radius-pill);
+    background: var(--color-text);
+    color: #ffffff;
+    font-size: var(--text-xs);
+    font-weight: 700;
+  }
+
+  .pipeline-step:last-child .step-index {
+    background: var(--color-accent);
+  }
+
+  .step-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-2);
+    margin-bottom: 0.25rem;
+  }
+
+  .step-stage {
+    font-size: var(--text-sm);
+    color: var(--color-text);
+    overflow-wrap: break-word;
+  }
+
+  .step-count {
+    font-size: var(--text-base);
+    font-weight: 700;
+    color: var(--color-accent);
+  }
+
+  .step-detail {
+    font-size: var(--text-xs);
+    line-height: 1.5;
+    color: var(--color-text-secondary);
+    overflow-wrap: break-word;
+  }
+</style>

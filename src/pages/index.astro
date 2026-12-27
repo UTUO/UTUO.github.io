@@ -1,0 +1,397 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import MetricCard from '../components/MetricCard.astro';
+import StatusBadge from '../components/StatusBadge.astro';
+import { profile } from '../data/profile';
+import { instructors } from '../data/instructors';
+import { mainSemesterItems, crossCourseItems } from '../data/coursework';
+import { animeLabData } from '../data/animeLab';
+
+const mainInstructors = instructors.filter((inst) => inst.isMainInstructor);
+const featuredSlugs = [
+  'w06-lda-qda-svm',
+  'w10-ensemble-baseball',
+  'w12-rnn-cgm',
+  'w15-timeseries-vs-rnn',
+  'w04-decision-tree',
+  'w14-cnn-filters',
+];
+const featuredCoursework = mainSemesterItems.filter((item) => featuredSlugs.includes(item.slug));
+
+const observedCount = mainSemesterItems.filter((i) => i.status === 'A').length;
+const supplementaryCount = mainSemesterItems.filter((i) => i.isSupplementary).length;
+---
+
+<BaseLayout
+  title="蕭仲恩｜115-1 機器學習數位作品集與電子履歷"
+  description="輔仁大學醫學系 蕭仲恩《115-1 機器學習 (DTG0013027)》數位作品集：五位教師課程實證盤點與 Anime Popularity Lab 獨立研究。"
+  currentPath="/"
+>
+  <section class="section hero-section">
+    <div class="container">
+      <div class="hero-card">
+        <span class="eyebrow">115-1 機器學習 · DTG0013027 · {profile.oralDateLabel}</span>
+        <h1>{profile.positioningTitle}</h1>
+        <p class="lead hero-lead">{profile.positioningSubtitle}</p>
+
+        <div class="hero-identity">
+          <span class="badge badge-accent">{profile.name} · {profile.department}</span>
+          <span class="badge">GitHub：{profile.githubHandle}</span>
+          <span class="badge">{profile.courseSchedule}</span>
+        </div>
+
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="/presentation/">進入 16:9 口頭簡報模式</a>
+          <a class="btn btn-secondary" href="/coursework/">瀏覽五位教師課程作品</a>
+          <a class="btn btn-secondary" href="/projects/anime-popularity-lab/">檢視獨立專題研究</a>
+        </div>
+      </div>
+
+      <div class="grid grid-4 hero-metrics">
+        <MetricCard
+          label="主課程完整時間軸"
+          value={`${mainSemesterItems.length} 週單元`}
+          detail={`${observedCount} 週完整驗證 (Status A) · ${supplementaryCount} 週含獨立補充實跑`}
+          tone="accent"
+        />
+        <MetricCard
+          label="跨領域共授覆蓋"
+          value={`${mainInstructors.length} 位教師`}
+          detail="蔡嘉仁 · 游鎮瑋 · 盧宏益 · 龔一鴻 · 吳周駿"
+          tone="default"
+        />
+        <MetricCard
+          label="APL 盲測推薦模型 (N1)"
+          value="MAE 0.9115"
+          detail="N=912 未見動畫 · 768d 語意顯著降幅 -15.41%"
+          tone="success"
+        />
+        <MetricCard
+          label="W15 時序基準對決"
+          value="SARIMA 0.945"
+          detail="60 期 RMSE 勝過 LSTM (1.517) · 實證簡單基準紀律"
+          tone="success"
+        />
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-alt">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">五位教師學習地圖 · 35% 課程盤點</span>
+          <h2>以「問題類型 × 驗證邊界」串聯全學期單元</h2>
+          <p class="muted">覆蓋五位主要授課教師與期中統計分類模組，誠實區分 Status A–F 並標註本機補充實跑。</p>
+        </div>
+        <a class="btn btn-secondary" href="/coursework/">完整 W01–W16 盤點與篩選</a>
+      </div>
+
+      <div class="grid grid-3">
+        {mainInstructors.map((inst) => (
+          <article class="card card-interactive instructor-card">
+            <div class="inst-top">
+              <h3>{inst.name}</h3>
+              <span class="badge badge-accent tabular-nums">{inst.weeks.join(' · ')}</span>
+            </div>
+            <div class="inst-role">{inst.roleLabel}</div>
+            <p class="inst-summary">{inst.summary}</p>
+            <div class="inst-topics">
+              {inst.coreTopics.slice(0, 3).map((topic) => (
+                <span class="badge">{topic}</span>
+              ))}
+            </div>
+          </article>
+        ))}
+
+        <article class="card card-interactive instructor-card cross-note-card">
+          <div class="inst-top">
+            <h3>跨課程延伸與模組說明</h3>
+            <span class="badge badge-warning">W06 · Status D</span>
+          </div>
+          <div class="inst-role">W06 統計分類模組 & {crossCourseItems.length} 項《巨量資料／資訊探勘》作品</div>
+          <p class="inst-summary">
+            W06（乳癌期中 98.26% & 瑞士紙幣 Case2）依據檔案原貌標註模組歸屬；鄰近課程之關聯規則與企鵝 KNN 則獨立設為 Status D，絕不混充 ML 週次作業。
+          </p>
+          <a class="inline-link" href="/coursework/#cross-course-section">查看 Status D 獨立分區 →</a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">代表課程實證 · Observed & Supplementary</span>
+          <h2>重點單元指標精選</h2>
+          <p class="muted">每項數據皆可直接追溯至課程 Notebook 或 <code>public/artifacts/supplementary/*.json</code> 實跑輸出。</p>
+        </div>
+        <a class="btn btn-secondary" href="/about/">檢視實證技能履歷</a>
+      </div>
+
+      <div class="grid grid-3">
+        {featuredCoursework.map((item) => (
+          <article class="card card-interactive work-card">
+            <div class="work-card-head">
+              <span class="week-pill tabular-nums">{item.weekCode} · {item.dateLabel}</span>
+              <span class="muted work-teacher">{item.instructorName}</span>
+            </div>
+            <h3 class="work-title">
+              <a href={`/coursework/${item.slug}/`}>{item.title}</a>
+            </h3>
+            <p class="work-summary">{item.summary}</p>
+            <StatusBadge status={item.status} isSupplementary={item.isSupplementary} compact={true} />
+            <div class="work-mini-metrics">
+              {item.metrics.slice(0, 2).map((m) => (
+                <div class="mini-metric">
+                  <span class="mini-label">{m.label}</span>
+                  <strong class="mini-val tabular-nums">{m.value}</strong>
+                </div>
+              ))}
+            </div>
+            <a class="inline-link" href={`/coursework/${item.slug}/`}>閱讀五段式實證詳頁 →</a>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-alt">
+    <div class="container">
+      <div class="apl-feature card">
+        <div class="apl-feature-content">
+          <span class="eyebrow">獨立資料分析專題 · 15% 評分項目</span>
+          <h2>{animeLabData.title}</h2>
+          <p class="lead">{animeLabData.subtitle}</p>
+          <p class="apl-disclosure">{animeLabData.originDisclosure}</p>
+          <div class="apl-bullets">
+            <div class="apl-bullet">
+              <strong>防洩漏系列隔離</strong>
+              <span>28,858 筆漏斗清洗至 4,672 部（3,341 群），3,760 訓練 / 912 盲測零跨群重疊。</span>
+            </div>
+            <div class="apl-bullet">
+              <strong>群組 Bootstrap 驗證</strong>
+              <span>2,000 次群組重抽樣確認加入 768d 語意向量將 N1 MAE 降低 15.41%（CI [+0.1096, +0.2231]）。</span>
+            </div>
+            <div class="apl-bullet">
+              <strong>誠實邊界與 v2 延伸</strong>
+              <span>封面影像採 STOPPED_DEFERRED 停損，另以 F04 語意檢索（AUC 0.8573）與 F07 移除獲獎標籤驗證強健性。</span>
+            </div>
+          </div>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="/projects/anime-popularity-lab/">閱讀完整 15 節研究與靜態情境對照</a>
+            <a class="btn btn-secondary" href="/reflection/">查看跨學期學習反思</a>
+          </div>
+        </div>
+
+        <figure class="figure-frame apl-preview-fig">
+          <img
+            src="/artifacts/apl/journey3_simulator_light_1440.png"
+            alt="Anime Popularity Lab 2.0 雙情境模擬器實機截圖"
+            loading="lazy"
+          />
+          <figcaption class="figure-caption">
+            APL 2.0 實機測試畫面（使用原創案例與合成佔位封面，無受版權保護圖片）。
+          </figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .hero-section {
+    padding-top: clamp(2rem, 4vw, 3.5rem);
+  }
+
+  .hero-card {
+    background: linear-gradient(135deg, #ffffff 0%, #f5f7fb 100%);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    padding: clamp(1.75rem, 4vw, 3rem);
+    box-shadow: var(--shadow-sm);
+    margin-bottom: var(--space-6);
+  }
+
+  .hero-lead {
+    margin-top: var(--space-4);
+    max-width: 62ch;
+  }
+
+  .hero-identity {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin-top: var(--space-5);
+  }
+
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin-top: var(--space-6);
+  }
+
+  .grid-4 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+    gap: var(--space-4);
+  }
+
+  .section-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: var(--space-4);
+    margin-bottom: var(--space-6);
+  }
+
+  .section-head p {
+    margin-top: var(--space-2);
+  }
+
+  .instructor-card,
+  .work-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    min-width: 0;
+  }
+
+  .inst-top,
+  .work-card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-2);
+    flex-wrap: wrap;
+  }
+
+  .inst-top h3 {
+    font-size: var(--text-xl);
+  }
+
+  .inst-role {
+    font-size: var(--text-xs);
+    font-weight: 600;
+    color: var(--color-accent);
+  }
+
+  .inst-summary,
+  .work-summary {
+    font-size: var(--text-sm);
+    color: var(--color-text-secondary);
+    flex-grow: 1;
+  }
+
+  .inst-topics {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+
+  .week-pill {
+    font-size: var(--text-xs);
+    font-weight: 700;
+    color: var(--color-accent);
+    background: var(--color-accent-soft);
+    padding: 0.2rem 0.6rem;
+    border-radius: var(--radius-pill);
+  }
+
+  .work-teacher {
+    font-size: var(--text-xs);
+    font-weight: 600;
+  }
+
+  .work-title {
+    font-size: var(--text-lg);
+    line-height: 1.35;
+  }
+
+  .work-title a {
+    color: var(--color-text);
+  }
+
+  .work-title a:hover {
+    color: var(--color-accent);
+  }
+
+  .work-mini-metrics {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-2);
+    padding: var(--space-3);
+    background: var(--color-surface-muted);
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--color-border);
+  }
+
+  .mini-metric {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    min-width: 0;
+  }
+
+  .mini-label {
+    font-size: 0.7rem;
+    color: var(--color-text-muted);
+  }
+
+  .mini-val {
+    font-size: var(--text-sm);
+    color: var(--color-text);
+  }
+
+  .inline-link {
+    font-size: var(--text-sm);
+    font-weight: 600;
+  }
+
+  .apl-feature {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    gap: var(--space-8);
+    align-items: center;
+  }
+
+  @media (max-width: 900px) {
+    .apl-feature {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .apl-disclosure {
+    margin-top: var(--space-3);
+    font-size: var(--text-sm);
+    color: var(--color-text-secondary);
+  }
+
+  .apl-bullets {
+    display: grid;
+    gap: var(--space-3);
+    margin-top: var(--space-5);
+  }
+
+  .apl-bullet {
+    padding: var(--space-3) var(--space-4);
+    border-radius: var(--radius-sm);
+    background: var(--color-surface-muted);
+    border: 1px solid var(--color-border);
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    font-size: var(--text-sm);
+  }
+
+  .apl-bullet strong {
+    color: var(--color-text);
+  }
+
+  .apl-bullet span {
+    color: var(--color-text-secondary);
+  }
+</style>

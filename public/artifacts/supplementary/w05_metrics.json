@@ -1,0 +1,119 @@
+{
+  "experiment": "w05_rf_clustering",
+  "seed": 42,
+  "n_total_complete": 343,
+  "n_train": 239,
+  "n_test": 104,
+  "random_forest": {
+    "ntree": 500,
+    "mtry": 2,
+    "oob_error_rate": 0.0293,
+    "oob_accuracy": 0.9707,
+    "test_accuracy": 0.9808,
+    "test_confusion_matrix": [
+      [
+        46,
+        2,
+        0
+      ],
+      [
+        0,
+        19,
+        0
+      ],
+      [
+        0,
+        0,
+        37
+      ]
+    ],
+    "importance": [
+      {
+        "feature": "bill_length_mm",
+        "mean_decrease_accuracy": 85.8809,
+        "mean_decrease_gini": 60.1324
+      },
+      {
+        "feature": "flipper_length_mm",
+        "mean_decrease_accuracy": 34.8434,
+        "mean_decrease_gini": 48.151
+      },
+      {
+        "feature": "bill_depth_mm",
+        "mean_decrease_accuracy": 46.0752,
+        "mean_decrease_gini": 31.3962
+      },
+      {
+        "feature": "body_mass_g",
+        "mean_decrease_accuracy": 21.85,
+        "mean_decrease_gini": 11.6199
+      }
+    ]
+  },
+  "clustering": {
+    "k": 3,
+    "z_standardized": {
+      "kmeans_silhouette": 0.447,
+      "ward_d2_silhouette": 0.454,
+      "kmeans_purity_vs_species": 0.9155,
+      "ward_d2_purity_vs_species": 0.9679,
+      "crosstab_kmeans_vs_ward_d2": [
+        [
+          133,
+          0,
+          0
+        ],
+        [
+          30,
+          0,
+          57
+        ],
+        [
+          0,
+          123,
+          0
+        ]
+      ],
+      "crosstab_kmeans_vs_species": [
+        [
+          128,
+          5,
+          0
+        ],
+        [
+          24,
+          63,
+          0
+        ],
+        [
+          0,
+          0,
+          123
+        ]
+      ],
+      "crosstab_ward_d2_vs_species": [
+        [
+          152,
+          11,
+          0
+        ],
+        [
+          0,
+          0,
+          123
+        ],
+        [
+          0,
+          57,
+          0
+        ]
+      ]
+    },
+    "raw_unstandardized": {
+      "kmeans_silhouette": 0.5747,
+      "ward_d2_silhouette": 0.5239,
+      "kmeans_purity_vs_species": 0.6851,
+      "ward_d2_purity_vs_species": 0.7114
+    }
+  }
+}
