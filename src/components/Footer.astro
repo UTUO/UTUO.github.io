@@ -1,11 +1,23 @@
+---
+export interface Props {
+  showCourseContext?: boolean;
+}
+
+const { showCourseContext = false } = Astro.props;
+---
+
 <footer class="site-footer">
   <div class="container footer-inner">
     <div class="footer-identity">
       <strong>蕭仲恩</strong>
       <span class="footer-sep" aria-hidden="true">·</span>
       <span>輔仁大學醫學系</span>
-      <span class="footer-sep" aria-hidden="true">·</span>
-      <span>115-1 機器學習 / DTG0013027</span>
+      {showCourseContext && (
+        <>
+          <span class="footer-sep" aria-hidden="true">·</span>
+          <span>115-1 機器學習 / DTG0013027</span>
+        </>
+      )}
     </div>
     <div class="footer-links">
       <span>GitHub</span>

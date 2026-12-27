@@ -22,18 +22,18 @@ const barWidthPct = (value: number, data: BarChartDatum[]): string => {
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       name="description"
-      content="蕭仲恩 115-1 機器學習（DTG0013027）16:9 五頁期末口頭簡報模式。"
+      content="蕭仲恩 115-1 機器學習五頁 16:9 報告模式。"
     />
-    <title>16:9 簡報模式｜蕭仲恩 115-1 機器學習作品集</title>
+    <title>簡報模式｜蕭仲恩</title>
   </head>
   <body class="pres-body">
     <a class="skip-link" href="#main-content">跳至簡報主舞台</a>
 
     <header class="pres-toolbar">
       <div class="pres-toolbar-left">
-        <a class="pres-home-link" href="/">← 返回作品集首頁</a>
+        <a class="pres-home-link" href="/">← 返回首頁</a>
         <span class="pres-title-chip">
-          {profile.name} · {profile.department} · {profile.courseCode}
+          {profile.name} · {profile.department}
         </span>
       </div>
 
@@ -115,24 +115,12 @@ const barWidthPct = (value: number, data: BarChartDatum[]): string => {
                       ))}
                     </div>
 
-                    <div class="s-grid-asym">
-                      <div class="s-card">
-                        <h2 class="s-heading-sm">數位履歷核心能力</h2>
-                        {(extra.skills as string[] ?? []).map((sk) => (
-                          <div class="s-detail">• {sk}</div>
+                    <div class="s-card">
+                      <h2 class="s-heading-sm">目前關注的方向</h2>
+                      <div class="s-grid-3">
+                        {(extra.focusAreas as string[] ?? []).map((area) => (
+                          <div class="s-detail">• {area}</div>
                         ))}
-                      </div>
-
-                      <div class="s-card">
-                        <h2 class="s-heading-sm">今日報告架構（3–5 分鐘）</h2>
-                        <div class="s-grid-2">
-                          {(extra.gradingWeights as Array<{ label: string; value: string }> ?? []).map((g) => (
-                            <div>
-                              <span class="s-label">{g.label}</span>
-                              <div class="s-value s-value-accent">{g.value}</div>
-                            </div>
-                          ))}
-                        </div>
                       </div>
                     </div>
                   </>
@@ -241,7 +229,7 @@ const barWidthPct = (value: number, data: BarChartDatum[]): string => {
 
                     <div class="s-card s-card-accent">
                       <div class="s-pill-row" style="justify-content: space-between; align-items: center;">
-                        <h2 class="s-heading-sm">公開 GitHub 與作品集入口</h2>
+                        <h2 class="s-heading-sm">公開 GitHub 與作品集</h2>
                         <a
                           class="s-pill s-pill-accent"
                           href={String(extra.githubUrl ?? '')}
@@ -266,7 +254,7 @@ const barWidthPct = (value: number, data: BarChartDatum[]): string => {
 
               <footer class="slide-foot">
                 <span>{profile.name} · {profile.department} · {profile.courseTitle}（{profile.courseCode}）</span>
-                <span>Slide {String(slide.index).padStart(2, '0')} / {String(totalSlides).padStart(2, '0')}</span>
+                <span>{String(slide.index).padStart(2, '0')} / {String(totalSlides).padStart(2, '0')}</span>
               </footer>
             </article>
           );
@@ -282,7 +270,7 @@ const barWidthPct = (value: number, data: BarChartDatum[]): string => {
         <span><kbd class="pres-kbd">Home</kbd> / <kbd class="pres-kbd">End</kbd> 首尾頁</span>
         <span><kbd class="pres-kbd">F</kbd> 全螢幕</span>
       </div>
-      <span>16:9 簡報模式 · 支援瀏覽器列印直接匯出橫向 5 頁 PDF</span>
+      <span>16:9 簡報模式 · 支援瀏覽器列印匯出 5 頁橫向 PDF</span>
     </footer>
 
     <script>

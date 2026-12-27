@@ -1,58 +1,62 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { profile } from '../data/profile';
-import { animeLabData } from '../data/animeLab';
 
 const publicRepos = [
   {
-    name: 'UTUO/UTUO.github.io（個人數位作品集正式站）',
+    name: 'UTUO/UTUO.github.io',
     url: 'https://github.com/UTUO/UTUO.github.io',
-    status: '已公開部署（GitHub Pages · Actions 自動建置）',
-    scope: 'Astro Static + TypeScript 靜態輸出（GitHub Actions 自動建置上線）、脫敏圖表（public/artifacts/）、可重現補充分析腳本（scripts/supplementary/）。',
+    status: '個人網站 · 已上線',
+    scope: '這個個人作品集的原始碼，使用 Astro 與 TypeScript 建置，透過 GitHub Actions 自動發布到 GitHub Pages。',
     courseLink: '/',
+    courseLabel: '回到首頁 →',
   },
   {
     name: 'UTUO/Baseball_Ensemble_Learning',
     url: 'https://github.com/UTUO/Baseball_Ensemble_Learning',
-    status: '已公開驗證（W10 實作）',
-    scope: 'MLB 球員薪資對數迴歸實作：包含嚴格移除 Salary 目標洩漏之資料清洗，以及 CART / Random Forest (MSE 0.1865) / XGBoost / GLM 對比圖表。',
+    status: '課程實作',
+    scope: '棒球球員薪資預測練習，比較 CART、隨機森林、XGBoost 與線性模型的表現與圖表。',
     courseLink: '/coursework/w10-ensemble-baseball/',
+    courseLabel: '查看作品說明 →',
   },
   {
     name: 'UTUO/Ensemble_Learning',
     url: 'https://github.com/UTUO/Ensemble_Learning',
-    status: '已公開驗證（W10 教材演練）',
-    scope: '集成學習基礎範例與環境套件對照（rpart, randomForest, xgboost）。',
+    status: '課程練習',
+    scope: '集成學習的基礎範例程式與 R 套件對照筆記。',
     courseLink: '/coursework/w10-ensemble-baseball/',
+    courseLabel: '查看相關單元 →',
   },
   {
     name: 'UTUO/git-tutorial',
     url: 'https://github.com/UTUO/git-tutorial',
-    status: '已公開驗證（W09 版本控制 · 5 commits）',
-    scope: '本地快照、分支切換與遠端推送基礎練習倉庫，建立後續所有專案之版本隔離紀律。',
+    status: '課程練習',
+    scope: 'Git 本地版本紀錄、分支與推送到遠端儲存庫的基礎練習。',
     courseLink: '/coursework/w09-git-github/',
+    courseLabel: '查看作品說明 →',
   },
 ];
 ---
 
 <BaseLayout
-  title="GitHub 公開生態系與隱私治理｜蕭仲恩 (UTUO)"
-  description="整理 GitHub 帳號 UTUO 下之公開機器學習儲存庫、Anime Popularity Lab 開源邊界與作品集隱私隔離規範。"
+  title="GitHub 專案｜蕭仲恩"
+  description="GitHub 帳號 UTUO 的公開程式與作品整理。"
   currentPath="/github/"
+  showCourseContext={false}
 >
   <section class="section">
     <div class="container gh-container">
-      <header class="card gh-hero">
-        <span class="eyebrow">GitHub 公開整理 · Repository Governance</span>
-        <h1>GitHub 帳號：<code>{profile.githubHandle}</code></h1>
+      <header class="gh-hero">
+        <span class="eyebrow">GitHub</span>
+        <h1>GitHub 專案一覽（<code>@{profile.githubHandle}</code>）</h1>
         <p class="lead">
-          彙整公開儲存庫導覽、獨立專題 <code>APL 2.0</code> 開源釋出邊界，以及確保本作品集「零個資外洩、零版權爭議、零本機絕對路徑」的 Git 隔離規則。
+          目前公開在 GitHub 上的個人網站與課程練習儲存庫。部分私人工具與含個人資訊的原始作業檔則保留在本機，不隨公開網站散布。
         </p>
         <div class="gh-actions">
           <a class="btn btn-primary" href={profile.githubUrl} target="_blank" rel="noopener noreferrer">
             前往 GitHub @UTUO ↗
           </a>
-          <a class="btn btn-secondary" href="/presentation/">開啟 16:9 簡報模式</a>
+          <a class="btn btn-secondary" href="/coursework/">瀏覽課程作品</a>
         </div>
       </header>
 
@@ -60,42 +64,23 @@ const publicRepos = [
         {publicRepos.map((repo) => (
           <article class="card repo-card">
             <div class="repo-top">
-              <span class="badge badge-accent">{repo.status}</span>
+              <span class="badge">{repo.status}</span>
             </div>
             <h2>{repo.name}</h2>
             <p class="repo-scope">{repo.scope}</p>
             <div class="repo-links">
-              <a class="inline-link" href={repo.courseLink}>站內對應單元 →</a>
-              <a class="badge" href={repo.url} target="_blank" rel="noopener noreferrer">外部連結 ↗</a>
+              <a class="inline-link" href={repo.courseLink}>{repo.courseLabel}</a>
+              <a class="badge" href={repo.url} target="_blank" rel="noopener noreferrer">GitHub ↗</a>
             </div>
           </article>
         ))}
       </section>
 
       <section class="card boundary-card">
-        <span class="eyebrow">開源釋出邊界 · Open-Source & Privacy Hygiene</span>
-        <h2>公開版控排除清單與獨立研究釋出準則</h2>
-        <div class="grid grid-2 boundary-grid">
-          <div class="boundary-box">
-            <h3>1. 本網站公開 Git 嚴格排除項目</h3>
-            <ul>
-              <li>個人學號、電子郵件、手機電話與任何未脫敏課程繳交表頭。</li>
-              <li>所有本機系統絕對路徑（<code>scripts/supplementary/</code> 統一採 CLI 引數或環境變數注入外部資料路徑）。</li>
-              <li>內部規劃文件（<code>docs/</code>）、個人口頭講稿與離線備份包（<code>prep/</code>）、以及測試截圖暫存。</li>
-              <li>原始唯讀專案（既有課程資料夾與研究原始庫維持絕對唯讀）。</li>
-            </ul>
-          </div>
-
-          <div class="boundary-box">
-            <h3>2. Anime Popularity Lab 開源釋出控管</h3>
-            <p>{animeLabData.openSourceBoundary.releaseCandidateNote}</p>
-            <ul>
-              <li>授權清楚標示為 MIT（僅限自研推論與介面程式）。</li>
-              <li>不隨公開倉儲散布原始爬蟲表、受版權保護之作品簡介原文與海報檔案。</li>
-              <li>無預訓練權重環境自動切換為安全降階預覽模式，不偽造數值。</li>
-            </ul>
-          </div>
-        </div>
+        <h2>公開範圍說明</h2>
+        <p class="boundary-text">
+          為了保護隱私與資料授權，公開網站與 GitHub 儲存庫僅放入整理後的文字、去識別圖表與可重現的公開腳本，不包含學號、聯絡方式、受版權保護的圖片或原始課堂繳交檔；Anime Popularity Lab 的原始爬蟲資料與本機錄音轉錄工具原始碼目前亦未公開。
+        </p>
       </section>
     </div>
   </section>
@@ -105,13 +90,14 @@ const publicRepos = [
   .gh-container {
     display: flex;
     flex-direction: column;
-    gap: var(--space-6);
+    gap: var(--space-7);
   }
 
   .gh-hero {
     display: flex;
     flex-direction: column;
     gap: var(--space-4);
+    max-width: 760px;
   }
 
   .gh-actions {
@@ -136,6 +122,7 @@ const publicRepos = [
   .repo-scope {
     font-size: var(--text-sm);
     color: var(--color-text-secondary);
+    line-height: 1.65;
     flex-grow: 1;
     overflow-wrap: anywhere;
   }
@@ -146,7 +133,7 @@ const publicRepos = [
     justify-content: space-between;
     align-items: center;
     gap: var(--space-2);
-    padding-top: var(--space-2);
+    padding-top: var(--space-3);
     border-top: 1px solid var(--color-border);
     min-width: 0;
   }
@@ -165,30 +152,17 @@ const publicRepos = [
   .boundary-card {
     display: flex;
     flex-direction: column;
-    gap: var(--space-4);
+    gap: var(--space-3);
   }
 
-  .boundary-grid {
-    gap: var(--space-5);
+  .boundary-card h2 {
+    font-size: var(--text-xl);
   }
 
-  .boundary-box {
-    background: var(--color-surface-muted);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
-    padding: var(--space-5);
+  .boundary-text {
     font-size: var(--text-sm);
     color: var(--color-text-secondary);
-  }
-
-  .boundary-box h3 {
-    font-size: var(--text-lg);
-    margin-bottom: var(--space-3);
-  }
-
-  .boundary-box ul {
-    display: grid;
-    gap: var(--space-2);
-    margin-top: var(--space-2);
+    line-height: 1.75;
+    max-width: 76ch;
   }
 </style>

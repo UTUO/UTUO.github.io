@@ -1,79 +1,72 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import MetricCard from '../components/MetricCard.astro';
 
 const lessons = [
   {
-    code: '01 · 臨床代價視角',
-    title: 'Accuracy 相同時，Sensitivity 與先驗機率決定真正風險',
-    evidence: 'W06 乳癌 WDBC（454/115 切分）與瑞士紙幣 Case2',
-    body: '乳癌期中實作中，四個分類器總準確率皆為 98.26%，但 QDA 與 Linear SVM 將惡性漏診（False Negative）壓低至 1 例（Sensitivity 97.67%），LDA 與 RBF-SVM 則漏診 2 例（95.35%）。在瑞士紙幣 1% 偽鈔盛行率下，若不校正先驗機率，每千張就會產生 164.83 的預期誤判成本；套用 1% 貝氏先驗後 QDA 降至 0.00。這與醫學篩檢中區分陽性預測值（PPV）與敏感度的臨床思維完全一致。',
+    code: '01',
+    title: '準確率一樣，不代表風險一樣',
+    evidence: '乳癌與瑞士紙幣分類',
+    body: '在乳癌資料集裡，四個模型的總準確率都是 98.26%，但漏掉惡性案例的數量並不相同；在偽鈔只有 1% 的情況下，如果不調整先驗機率，誤報也會大幅增加。這跟醫學篩檢裡看重敏感度與偽陰性代價的想法很接近。',
     href: '/coursework/w06-lda-qda-svm/',
   },
   {
-    code: '02 · 簡單模型與 p > n 紀律',
-    title: '不是每個問題都需要深度學習，公平基準才能揭露真實增益',
-    evidence: 'W15 SARIMA vs. LSTM · W10 RF vs. XGBoost · APL N1 vs. R1',
-    body: '在 W15 Mauna Loa CO₂ 60 期多步預測中，具強趨勢與季節結構的統計 SARIMA 以 RMSE 0.945（MASE 0.678）完勝 LSTM（1.517, MASE 1.094）；在 W10 僅 263 筆的棒球資料中，Random Forest（MSE 0.1865）穩健勝過 XGBoost（0.2130）；在 Anime Popularity Lab 中，768 維語意向量上的線性 Ridge R1（MAE 0.9126）與兩層 GELU MLP N1（0.9115）幾乎平手。這教會我永遠先看資訊本質與樣本規模，再決定模型複雜度。',
+    code: '02',
+    title: '最複雜的模型不一定表現最好',
+    evidence: 'CO₂ 時間序列、棒球薪資與動畫專題',
+    body: '二氧化碳濃度預測中，傳統 SARIMA（RMSE 0.945）贏過 LSTM（1.517）；棒球薪資資料量不大，隨機森林比 XGBoost 更穩健；動畫人氣專題裡，線性 Ridge 和神經網路表現幾乎相同。先準備簡單的基準模型，才能知道多出來的複雜度值不值得。',
     href: '/coursework/w15-timeseries-vs-rnn/',
   },
   {
-    code: '03 · 尺度陷阱與資料洩漏防護',
-    title: '前處理必須鎖在訓練折內，內部指標不能取代領域驗證',
-    evidence: 'W02 PCA · W05 分群純度 · W10 排除 Salary · APL 群組隔離',
-    body: 'W02 企鵝未標準化時 PC1 看似解釋 99.99% 變異，W05 未標準化時 Silhouette 升至 0.5747 卻讓物種純度暴跌至 68.51%；同樣地，W10 若誤留 Salary 欄位或 APL 未做系列家族隔離（GroupShuffleSplit）與折內字典擬合，測試指標只會反映「偷看答案」而非真實泛化能力。',
+    code: '03',
+    title: '資料前處理與切分會直接影響結論',
+    evidence: '企鵝降維、分群與動畫系列分組',
+    body: '忘記標準化的時候，企鵝資料的體重單位會蓋過其他欄位，讓圖表看起來很漂亮但其實分錯物種；如果在切分訓練與測試集前就做了標準化，或是讓同系列動畫同時出現在兩邊，測試分數就會比實際情況樂觀。',
     href: '/coursework/w05-rf-clustering/',
   },
   {
-    code: '04 · 研究誠信與停損決策',
-    title: '面對資料缺口與版權邊界，誠實標記比硬湊產出更重要',
-    evidence: 'W11 Status E · W13 Status F · APL STOPPED_DEFERRED & Award Winning 揭露',
-    body: '面對未留存講義與作業的 W11（Status E）與停課的 W13（Status F），不編造任何虛假記錄；針對缺執行的 W02/W04/W05/W06-Case2/W14，以「獨立補充實跑（2026-12-27）」透明標記並提供可重現指令；在 Anime Popularity Lab 中，拒絕於測試集已揭露後補跑受版權爭議的海報圖片（STOPPED_DEFERRED），並誠實揭露 Award Winning（49 部）屬播後累積標籤。',
+    code: '04',
+    title: '寫清楚做不到的部分',
+    evidence: '課程整理與動畫專題限制',
+    body: '不是每個主題都有保留下當時的作業原檔，像第 11 週類神經網路只留有概念筆記，部分單元則在課後另外補跑程式；動畫專題也受到版權與資料時間點的限制。比起硬湊結果，清楚說明來源和限制反而讓人更放心。',
     href: '/projects/anime-popularity-lab/',
   },
   {
-    code: '05 · AI 協作與工程可審計性',
-    title: '把 AI 當作加速實作的協作者，但以測試與獨立重算作為最終裁判',
-    evidence: 'INDEPENDENT_REVIEW_v1.0 (< 3e-8) · 本網站隱私稽核與離線驗證',
-    body: '透過 Git 版本鎖定、SHA-256 校驗、獨立 Python 腳本重算全部 6,384 筆 APL 預測指標（誤差小於 3×10⁻⁸）與 2,000 次群組 Bootstrap（誤差小於 10⁻¹⁵），以及自動化掃描建置產物零學號、零本機路徑，確保所有輔助產出都能通過可重複檢查。',
+    code: '05',
+    title: '把作業整理成可以持續使用的作品',
+    evidence: 'Git 與個人網站',
+    body: '以前寫完一份 Notebook 放在資料夾裡，過幾週自己也很難快速看懂當時做了什麼。這學期試著用 Git 管理程式、再用靜態網站把每份作品整理成固定段落，之後回頭查或跟別人分享都方便很多。',
     href: '/github/',
   },
 ];
 ---
 
 <BaseLayout
-  title="學習反思與工程誠信｜蕭仲恩 115-1 機器學習作品集"
-  description="從醫學訓練視角出發，回顧 115-1 機器學習一學期關於假陰性代價、防洩漏紀律、簡單基準模型與研究誠信的五項核心反思。"
+  title="學習心得｜蕭仲恩"
+  description="整理修習機器學習與完成動畫人氣預測專題過程中的五個心得。"
   currentPath="/reflection/"
+  showCourseContext={false}
 >
   <section class="section">
     <div class="container reflection-container">
-      <header class="card ref-hero">
-        <span class="eyebrow">跨學期學習反思 · Synthesis & Integrity</span>
-        <h1>從醫學檢驗思維到可審計的機器學習工程</h1>
+      <header class="ref-hero">
+        <span class="eyebrow">Notes & Reflection</span>
+        <h1>學習心得</h1>
         <p class="lead">
-          回顧五位教師的單元與獨立研究 Anime Popularity Lab，真正貫穿全學期的不是單一演算法語法，而是五條可跨領域遷移的驗證準則。
+          回頭看這一學期的作業和專題，比起記住某個模型的語法，下面這五件事是我覺得最受用的。
         </p>
       </header>
-
-      <div class="grid grid-4">
-        <MetricCard label="醫學誤判思維" value="FN vs. FP" detail="Sensitivity 優先於表面 Accuracy" tone="accent" />
-        <MetricCard label="基準對決結論" value="SARIMA 勝" detail="0.945 vs LSTM 1.517（60 期預測）" tone="success" />
-        <MetricCard label="重算驗證精度" value="< 3×10⁻⁸" detail="獨立重算 6,384 筆凍結預測" tone="success" />
-        <MetricCard label="倫理與停損原則" value="零混用" detail="先導排除 · 影像停損 · 跨課程獨立" tone="warning" />
-      </div>
 
       <div class="lessons-stack">
         {lessons.map((item) => (
           <article class="card lesson-card">
             <div class="lesson-top">
-              <span class="badge badge-accent tabular-nums">{item.code}</span>
+              <span class="lesson-num tabular-nums">{item.code}</span>
               <span class="muted lesson-ev">{item.evidence}</span>
             </div>
             <h2>{item.title}</h2>
             <p class="lesson-body">{item.body}</p>
             <div>
-              <a class="inline-link" href={item.href}>前往對應實證頁面 →</a>
+              <a class="inline-link" href={item.href}>查看對應作品 →</a>
             </div>
           </article>
         ))}
@@ -87,18 +80,13 @@ const lessons = [
     display: flex;
     flex-direction: column;
     gap: var(--space-6);
+    max-width: 860px;
   }
 
   .ref-hero {
     display: flex;
     flex-direction: column;
     gap: var(--space-3);
-  }
-
-  .grid-4 {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
-    gap: var(--space-4);
   }
 
   .lessons-stack {
@@ -120,19 +108,27 @@ const lessons = [
     gap: var(--space-2);
   }
 
+  .lesson-num {
+    font-size: var(--text-xs);
+    font-weight: 700;
+    color: var(--color-accent);
+    letter-spacing: 0.08em;
+  }
+
   .lesson-ev {
     font-size: var(--text-xs);
-    font-weight: 600;
+    font-weight: 500;
   }
 
   .lesson-card h2 {
-    font-size: var(--text-2xl);
+    font-size: var(--text-xl);
   }
 
   .lesson-body {
     font-size: var(--text-base);
     color: var(--color-text-secondary);
-    max-width: 76ch;
+    line-height: 1.75;
+    max-width: 70ch;
   }
 
   .inline-link {

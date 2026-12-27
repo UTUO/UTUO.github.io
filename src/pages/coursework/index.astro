@@ -1,43 +1,43 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import StatusBadge from '../../components/StatusBadge.astro';
-import { instructors, statusLegend } from '../../data/instructors';
-import { mainSemesterItems, crossCourseItems, SUPPLEMENTARY_LABEL } from '../../data/coursework';
+import { instructors } from '../../data/instructors';
+import { mainSemesterItems, crossCourseItems } from '../../data/coursework';
 
-const statusCodes = ['all', 'A', 'B', 'C', 'E', 'F'] as const;
+const categoryFilters = [
+  { code: 'all', label: '全部單元' },
+  { code: 'classwork', label: '課堂實作' },
+  { code: 'supplementary', label: '含補充實作' },
+  { code: 'notes', label: '概念與停課' },
+] as const;
+
+const getItemCategory = (status: string): string => {
+  if (status === 'A') return 'classwork';
+  if (status === 'E' || status === 'F') return 'notes';
+  return 'classwork';
+};
 ---
 
 <BaseLayout
-  title="課程作品總覽｜五位教師全學期盤點（W01–W16）"
-  description="115-1 機器學習（DTG0013027）五位教師全學期課業盤點與可篩選實證索引，含 Status A–F 定義與獨立補充實跑標記。"
+  title="機器學習課程作品｜蕭仲恩"
+  description="115-1 機器學習（DTG0013027）五位授課教師的課程練習、五段式說明、圖表與程式碼連結。"
   currentPath="/coursework/"
+  showCourseContext={true}
 >
   <section class="section">
     <div class="container">
-      <span class="eyebrow">五位教師課業盤點與整理 · 35% 評分核心</span>
-      <h1>課程作品總覽（W01–W16）</h1>
+      <span class="eyebrow">115-1 機器學習 · DTG0013027</span>
+      <h1>機器學習課程作品</h1>
       <p class="lead coursework-lead">
-        完整收錄蔡嘉仁、游鎮瑋、盧宏益、龔一鴻、吳周駿五位共授教師單元（以及 W06 統計分類模組），所有單元皆採用 W01 五段式報告結構；缺漏輸出之單元以 <code>{SUPPLEMENTARY_LABEL}</code> 明確區隔，鄰近課程產出則置於下方 <strong>Status D 獨立分區</strong>。
+        彙整蔡嘉仁、游鎮瑋、盧宏益、龔一鴻、吳周駿五位授課教師的課程練習。每個單元都保留問題背景、方法重點、實作紀錄、結果圖表與反思五個段落，若部分數據為課後於本機補跑，也會在內文清楚說明來源。
       </p>
-
-      <details class="legend-details">
-        <summary>展開 Status A–F 誠實盤點分類定義（點此查看）</summary>
-        <div class="legend-grid">
-          {statusLegend.map((st) => (
-            <div class="legend-item">
-              <strong class="tabular-nums">Status {st.code} · {st.label}</strong>
-              <p>{st.description}</p>
-            </div>
-          ))}
-        </div>
-      </details>
 
       <div class="filter-panel card" data-coursework-filter-root>
         <div class="filter-controls">
           <div class="filter-group">
-            <label class="filter-label" for="filter-instructor">依授課教師／模組篩選</label>
+            <label class="filter-label" for="filter-instructor">依授課教師篩選</label>
             <select id="filter-instructor" class="filter-select">
-              <option value="all">全部教師與模組（{mainSemesterItems.length} 週單元）</option>
+              <option value="all">全部教師與模組（{mainSemesterItems.length} 個單元）</option>
               {instructors.map((inst) => (
                 <option value={inst.id}>
                   {inst.name}（{inst.weeks.join(', ')}）
@@ -47,23 +47,23 @@ const statusCodes = ['all', 'A', 'B', 'C', 'E', 'F'] as const;
           </div>
 
           <div class="filter-group">
-            <span class="filter-label">依完成狀態篩選</span>
-            <div class="status-pills" role="group" aria-label="狀態篩選按鈕">
-              {statusCodes.map((code) => (
+            <span class="filter-label">依類型篩選</span>
+            <div class="status-pills" role="group" aria-label="單元類型篩選按鈕">
+              {categoryFilters.map((f) => (
                 <button
                   type="button"
-                  class:list={['filter-pill', { 'is-active': code === 'all' }]}
-                  data-status-filter={code}
-                  aria-pressed={code === 'all' ? 'true' : 'false'}
+                  class:list={['filter-pill', { 'is-active': f.code === 'all' }]}
+                  data-status-filter={f.code}
+                  aria-pressed={f.code === 'all' ? 'true' : 'false'}
                 >
-                  {code === 'all' ? '全部狀態' : `Status ${code}`}
+                  {f.label}
                 </button>
               ))}
             </div>
           </div>
 
           <div class="filter-meta">
-            <span>顯示 <strong class="tabular-nums" data-visible-count>{mainSemesterItems.length}</strong> / {mainSemesterItems.length} 項主課程單元</span>
+            <span>顯示 <strong class="tabular-nums" data-visible-count>{mainSemesterItems.length}</strong> / {mainSemesterItems.length} 個單元</span>
             <button type="button" class="btn btn-secondary btn-sm" data-filter-reset>重設篩選</button>
           </div>
         </div>
@@ -74,7 +74,8 @@ const statusCodes = ['all', 'A', 'B', 'C', 'E', 'F'] as const;
               class="card card-interactive cw-card"
               data-coursework-card
               data-instructor={item.instructorId}
-              data-status={item.status}
+              data-category={getItemCategory(item.status)}
+              data-supplementary={item.isSupplementary ? 'true' : 'false'}
             >
               <div class="cw-top">
                 <span class="week-tag tabular-nums">{item.weekCode} · {item.dateLabel}</span>
@@ -99,7 +100,7 @@ const statusCodes = ['all', 'A', 'B', 'C', 'E', 'F'] as const;
               </div>
 
               <div class="cw-footer">
-                <a class="inline-link" href={`/coursework/${item.slug}/`}>開啟完整五段式頁面 →</a>
+                <a class="inline-link" href={`/coursework/${item.slug}/`}>閱讀詳細說明 →</a>
                 {item.githubRepo && (
                   <a class="badge" href={item.githubRepo.url} target="_blank" rel="noopener noreferrer">
                     {item.githubRepo.label}
@@ -111,8 +112,8 @@ const statusCodes = ['all', 'A', 'B', 'C', 'E', 'F'] as const;
         </div>
 
         <div class="empty-state callout" data-empty-state hidden>
-          <strong>沒有符合目前篩選條件的課程單元</strong>
-          <p class="muted">請更換狀態或教師條件，或點擊上方「重設篩選」顯示全部 {mainSemesterItems.length} 個週次。</p>
+          <strong>沒有符合目前篩選條件的單元</strong>
+          <p class="muted">請更換教師或類型條件，或點擊上方「重設篩選」。</p>
         </div>
       </div>
     </div>
@@ -120,10 +121,10 @@ const statusCodes = ['all', 'A', 'B', 'C', 'E', 'F'] as const;
 
   <section id="cross-course-section" class="section section-alt">
     <div class="container">
-      <span class="eyebrow">Status D · 跨課程關聯作品獨立分區</span>
-      <h2>鄰近資料探勘課程延伸作品</h2>
+      <span class="eyebrow">相關延伸</span>
+      <h2>其他相關課程作品</h2>
       <p class="lead cross-lead">
-        以下兩項實作源自《巨量資料／資訊探勘》課程，與本學期機器學習方法論（如特徵標準化與關聯分析）高度互補；依盤點誠信原則單獨列出，不列入《115-1 機器學習》每週計分作業。
+        以下兩項作業是在修習《巨量資料／資訊探勘》課程時完成的，和本學期的資料標準化與關聯分析方法可以互相對照，因此單獨列在這裡，不計入本課程的每週作業。
       </p>
 
       <div class="grid grid-2">
@@ -164,39 +165,6 @@ const statusCodes = ['all', 'A', 'B', 'C', 'E', 'F'] as const;
     margin-top: var(--space-3);
     margin-bottom: var(--space-6);
     max-width: 72ch;
-  }
-
-  .legend-details {
-    margin-bottom: var(--space-6);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
-    background: var(--color-surface-muted);
-    padding: var(--space-4);
-  }
-
-  .legend-details summary {
-    cursor: pointer;
-    font-weight: 650;
-    font-size: var(--text-sm);
-    color: var(--color-text);
-  }
-
-  .legend-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
-    gap: var(--space-4);
-    margin-top: var(--space-4);
-  }
-
-  .legend-item {
-    font-size: var(--text-xs);
-    color: var(--color-text-secondary);
-  }
-
-  .legend-item strong {
-    display: block;
-    color: var(--color-text);
-    margin-bottom: 0.2rem;
   }
 
   .filter-panel {

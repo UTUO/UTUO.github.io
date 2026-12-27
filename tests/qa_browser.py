@@ -288,16 +288,16 @@ def test_coursework_filter(page: Page, base_url: str, timeout_ms: int) -> list[s
     else:
         issues.append("[coursework filter] Missing #filter-instructor select element")
 
-    # 2. Test status filter pills [data-status-filter] and reset [data-filter-reset]
+    # 2. Test category filter pills [data-status-filter] and reset [data-filter-reset]
     status_btns = page.locator("[data-status-filter]")
     if status_btns.count() >= 2:
-        status_a = page.locator("[data-status-filter='A']")
+        status_a = page.locator("[data-status-filter='classwork']")
         if status_a.count() > 0:
             status_a.first.click()
             page.wait_for_timeout(80)
             now_a = count_visible_cards()
             if not (0 < now_a < total_visible):
-                issues.append(f"[coursework filter] Status A filter yielded {now_a}/{total_visible} visible cards")
+                issues.append(f"[coursework filter] Category filter yielded {now_a}/{total_visible} visible cards")
         reset_btn = page.locator("[data-filter-reset]")
         if reset_btn.count() > 0:
             reset_btn.first.click()

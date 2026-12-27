@@ -9,13 +9,15 @@ export interface Props {
   description?: string;
   lang?: string;
   currentPath?: string;
+  showCourseContext?: boolean;
 }
 
 const {
   title,
-  description = '蕭仲恩 115-1 機器學習課程學習歷程與研究作品集（輔仁大學醫學系 / DTG0013027）',
+  description = '蕭仲恩的個人作品集，記錄資料分析、機器學習與實用工具開發的學習與專案。',
   lang = 'zh-Hant',
   currentPath = Astro.url.pathname,
+  showCourseContext = false,
 } = Astro.props;
 ---
 
@@ -33,6 +35,6 @@ const {
     <main id="main-content">
       <slot />
     </main>
-    <Footer />
+    <Footer showCourseContext={showCourseContext} />
   </body>
 </html>

@@ -1,309 +1,158 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { profile } from '../data/profile';
-import { animeLabData } from '../data/animeLab';
 
-const skillHighlights = [
+const featuredProjects = [
   {
-    title: '監督式分類與迴歸',
-    detail: '決策樹、隨機森林、XGBoost、LDA/QDA 與 SVM',
-    href: '/coursework/w06-lda-qda-svm/',
+    title: 'Anime Popularity Lab',
+    description: '整理 4,672 部日本 TV 動畫的基本條件與故事簡介，依系列分組切分訓練與測試集，研究文字語意對長期人氣估計的幫助。',
+    tech: 'Python · scikit-learn · Sentence Embeddings · Ridge / MLP',
+    ctaLabel: '閱讀專題介紹 →',
+    href: '/projects/anime-popularity-lab/',
+    external: false,
+    image: {
+      src: '/artifacts/apl/journey3_simulator_light_1440.png',
+      alt: 'Anime Popularity Lab 分析介面畫面',
+    },
   },
   {
-    title: '非監督降維與分群',
-    detail: 'PCA、t-SNE、K-means、階層式分群與標準化',
-    href: '/coursework/w02-dim-reduction/',
+    title: 'Lecture Audio Pipeline',
+    description: '專為 Apple Silicon Mac 設計的課堂錄音轉錄工具，串接語音活動偵測、本機語音轉錄與逐字稿清理流程，把長錄音整理成方便閱讀的課堂文字。',
+    tech: 'Python · Silero VAD · Breeze-ASR · ffmpeg · macOS App',
+    note: '個人本機工具（原始碼目前未公開）',
   },
   {
-    title: '深度學習與時間序列',
-    detail: 'RNN / LSTM / GRU、CNN 濾鏡與 SARIMA 基準',
-    href: '/coursework/w15-timeseries-vs-rnn/',
-  },
-  {
-    title: '版本控制與作品網站',
-    detail: 'Git / GitHub 分支協作、Astro 靜態網站與資料視覺化',
-    href: '/github/',
+    title: '機器學習課程作品集',
+    description: '彙整一學期五位授課教師的課程實作，涵蓋降維、決策樹、隨機森林、乳癌與偽鈔分類、棒球薪資預測、血糖 RNN 與 CO₂ 時間序列。',
+    tech: 'Python · R · TensorFlow · Git · Astro',
+    ctaLabel: '瀏覽課程作品 →',
+    href: '/coursework/',
+    external: false,
   },
 ];
 
-const repoLinks = [
+const skillGroups = [
   {
-    name: 'UTUO/UTUO.github.io',
-    desc: '本個人作品集與期末報告網站原始碼',
-    url: 'https://github.com/UTUO/UTUO.github.io',
+    category: '程式語言與資料處理',
+    items: 'Python · R · pandas · NumPy · Git / GitHub',
+    note: '表格資料清理、統計分析、版本紀錄與視覺化繪圖。',
   },
   {
-    name: 'UTUO/Baseball_Ensemble_Learning',
-    desc: '棒球球員薪資預測（CART / RF / XGBoost）',
-    url: 'https://github.com/UTUO/Baseball_Ensemble_Learning',
+    category: '機器學習與統計建模',
+    items: 'scikit-learn · LDA / QDA · SVM · 決策樹 · 隨機森林 · XGBoost · Ridge',
+    note: '交叉驗證、超參數調整、先驗機率與誤差分析。',
   },
   {
-    name: 'UTUO/Ensemble_Learning',
-    desc: '集成學習教材與模型練習紀錄',
-    url: 'https://github.com/UTUO/Ensemble_Learning',
+    category: '深度學習與時間序列',
+    items: 'TensorFlow / Keras · RNN / LSTM / GRU · CNN · SARIMA · 語意向量',
+    note: '生理訊號與時間序列預測、基礎卷積濾鏡與文字特徵。',
   },
   {
-    name: 'UTUO/git-tutorial',
-    desc: 'Git 分支與遠端協作基礎練習',
-    url: 'https://github.com/UTUO/git-tutorial',
-  },
-];
-
-const instructorCards = [
-  {
-    name: '蔡嘉仁',
-    weeks: 'W01 · W06 · W11 · W16',
-    topic: '課程導論、統計分類與作品集架構',
-    outcome: '建立電子履歷架構，完成乳癌診斷與偽鈔判別（準確率 98.26%，重視漏診風險）。',
-    links: [
-      { label: '作品集架構', href: '/coursework/w16-final-showcase/' },
-      { label: '乳癌與紙幣分類', href: '/coursework/w06-lda-qda-svm/' },
-      { label: '類神經概念', href: '/coursework/w11-neural-networks-gap/' },
-    ],
-  },
-  {
-    name: '游鎮瑋',
-    weeks: 'W02 · W14',
-    topic: '資料降維與卷積神經網路（CNN）',
-    outcome: '比較標準化對 PCA / t-SNE 結構保留的影響，並實作手寫濾鏡與小型形狀分類 CNN。',
-    links: [
-      { label: '降維分析', href: '/coursework/w02-dim-reduction/' },
-      { label: 'CNN 實作', href: '/coursework/w14-cnn-filters/' },
-    ],
-  },
-  {
-    name: '盧宏益',
-    weeks: 'W03 · W04 · W05',
-    topic: '決策樹、隨機森林與分群分析',
-    outcome: '透過 1-SE 剪枝精簡決策樹至 4 葉（97.12%），並以企鵝資料驗證分群標準化的重要性。',
-    links: [
-      { label: '決策樹剪枝', href: '/coursework/w04-decision-tree/' },
-      { label: '隨機森林與分群', href: '/coursework/w05-rf-clustering/' },
-    ],
-  },
-  {
-    name: '龔一鴻',
-    weeks: 'W09 · W10',
-    topic: 'Git / GitHub 與棒球薪資集成學習',
-    outcome: '建立分支與版本紀錄習慣，並於棒球薪資預測確認隨機森林誤差最低（MSE 0.1865）。',
-    links: [
-      { label: 'Git / GitHub', href: '/coursework/w09-git-github/' },
-      { label: '棒球薪資預測', href: '/coursework/w10-ensemble-baseball/' },
-    ],
-  },
-  {
-    name: '吳周駿',
-    weeks: 'W12 · W15',
-    topic: '血糖預測 RNN 與時間序列對決',
-    outcome: '模擬連續血糖 30 分鐘預測（多變量 LSTM 9.96 mg/dL），並實證 CO₂ 長期預測 SARIMA 優於 LSTM。',
-    links: [
-      { label: '血糖預測 RNN', href: '/coursework/w12-rnn-cgm/' },
-      { label: 'CO₂ 時間序列', href: '/coursework/w15-timeseries-vs-rnn/' },
-    ],
-  },
-];
-
-const takeaways = [
-  {
-    num: '01',
-    title: '看懂「錯在哪裡」，比只看準確率更重要',
-    body: '乳癌篩檢中漏診與誤報代價不同，低盛行率下也必須考慮先驗機率，模型評估應貼合真實情境。',
-    href: '/coursework/w06-lda-qda-svm/',
-  },
-  {
-    num: '02',
-    title: '最複雜的模型不一定最好',
-    body: 'CO₂ 預測中傳統統計模型勝過 LSTM，棒球薪資中隨機森林比 XGBoost 更穩健，公平基準才有意義。',
-    href: '/coursework/w15-timeseries-vs-rnn/',
-  },
-  {
-    num: '03',
-    title: '把每次作業做成可驗證、可延續的作品',
-    body: '從零散的課堂 Notebook 整理成能持續更新的 GitHub 電子履歷，清楚記錄方法、圖表與限制。',
-    href: '/reflection/',
+    category: '開發與網頁工具',
+    items: 'Astro · TypeScript · HTML / CSS · ffmpeg · macOS 本機工具',
+    note: '靜態網站建置、自動化腳本與日常學習流程整理。',
   },
 ];
 ---
 
 <BaseLayout
-  title="蕭仲恩｜115-1 機器學習數位作品集與電子履歷"
-  description="輔仁大學醫學系 蕭仲恩《115-1 機器學習 (DTG0013027)》個人數位作品集：數位履歷、五位教師課程成果與日本動畫人氣預測專題。"
+  title="蕭仲恩｜個人作品集與履歷"
+  description="輔仁大學醫學系 蕭仲恩的個人作品集，記錄資料分析、機器學習專題與本機工具開發。"
   currentPath="/"
+  showCourseContext={false}
 >
-  <!-- 1. 個人簡介 -->
+  <!-- Hero -->
   <section class="section hero-section">
-    <div class="container">
-      <div class="hero-card">
-        <span class="eyebrow">輔仁大學醫學系 · 115-1 機器學習（DTG0013027）</span>
-        <h1>{profile.positioningTitle}</h1>
-        <p class="lead hero-lead">
-          我是蕭仲恩。這份作品集整理了本學期五位教師的機器學習實作，以及一項日本動畫人氣預測專題，記錄我如何把醫學重視證據與風險評估的思維，帶入資料分析。
-        </p>
-
-        <div class="hero-identity">
-          <span class="badge badge-accent">{profile.name} · {profile.department}</span>
-          <span class="badge">GitHub：{profile.githubHandle}</span>
-          <span class="badge">2026/12/28 期末報告</span>
-        </div>
-
-        <div class="hero-actions">
-          <a class="btn btn-primary" href="/presentation/">進入 16:9 簡報模式</a>
-          <a class="btn btn-secondary" href="#coursework-by-instructor">瀏覽五位教師課程成果</a>
-          <a class="btn btn-secondary" href={profile.githubUrl} target="_blank" rel="noopener noreferrer">
-            GitHub @{profile.githubHandle} ↗
-          </a>
-        </div>
+    <div class="container hero-inner">
+      <p class="hero-kicker">輔仁大學醫學系</p>
+      <h1 class="hero-name">{profile.name}</h1>
+      <p class="hero-role">醫學系學生 · 資料分析與工具開發</p>
+      <p class="hero-bio">
+        我平常喜歡用 Python 和 R 處理資料、做機器學習實驗，也會動手寫一些讓學習更省力的小工具。這裡整理了我的代表作品、技術能力與學習筆記。
+      </p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#projects">瀏覽代表作品</a>
+        <a class="btn btn-secondary" href="/coursework/">機器學習課程作品</a>
+        <a class="btn btn-secondary" href={profile.githubUrl} target="_blank" rel="noopener noreferrer">
+          GitHub @{profile.githubHandle} ↗
+        </a>
       </div>
     </div>
   </section>
 
-  <!-- 2. 數位履歷與 GitHub 入口 -->
+  <!-- About -->
   <section class="section section-alt">
-    <div class="container">
-      <div class="section-head">
-        <div>
-          <span class="eyebrow">Digital CV & GitHub</span>
-          <h2>數位履歷與公開程式入口</h2>
-        </div>
+    <div class="container about-row">
+      <div class="about-label">
+        <h2>關於我</h2>
       </div>
-
-      <div class="grid grid-2">
-        <article class="card panel-card">
-          <h3>個人背景與核心能力</h3>
-          <p class="panel-intro">
-            具備醫學系背景，本學期系統性學習統計分類、集成學習、深度學習與時間序列預測，並以實際作業建立可查證的能力紀錄。
-          </p>
-          <ul class="skill-list">
-            {skillHighlights.map((s) => (
-              <li>
-                <a class="skill-row" href={s.href}>
-                  <strong>{s.title}</strong>
-                  <span>{s.detail}</span>
-                </a>
-              </li>
-            ))}
-          </ul>
-          <a class="inline-link" href="/about/">完整數位履歷 →</a>
-        </article>
-
-        <article class="card panel-card">
-          <h3>GitHub 公開作品入口</h3>
-          <p class="panel-intro">
-            所有可公開的程式練習、棒球集成學習作業與本網站原始碼皆整理於 <code>@{profile.githubHandle}</code>。
-          </p>
-          <ul class="repo-list">
-            {repoLinks.map((repo) => (
-              <li>
-                <a class="repo-row" href={repo.url} target="_blank" rel="noopener noreferrer">
-                  <strong>{repo.name} ↗</strong>
-                  <span>{repo.desc}</span>
-                </a>
-              </li>
-            ))}
-          </ul>
-          <a class="inline-link" href="/github/">檢視 GitHub 總覽 →</a>
-        </article>
+      <div class="about-body">
+        <p>
+          目前就讀<strong>輔仁大學醫學系</strong>，對醫療與健康資料分析、機器學習模型驗證，以及解決日常問題的本機小工具特別有興趣。
+        </p>
+        <p>
+          學醫學讓我習慣在看到一個數字前，先問資料是怎麼來的、判斷錯了會有多嚴重。我希望把這樣的思考方式，持續帶進之後的資料分析與研究裡。
+        </p>
+        <a class="inline-link" href="/about/">更多關於我 →</a>
       </div>
     </div>
   </section>
 
-  <!-- 3. 五位教師課程成果 -->
-  <section class="section" id="coursework-by-instructor">
+  <!-- Featured Projects -->
+  <section class="section" id="projects">
     <div class="container">
       <div class="section-head">
-        <div>
-          <span class="eyebrow">Coursework</span>
-          <h2>五位教師課程成果</h2>
-          <p class="muted">點擊下方主題即可閱讀各單元五段式詳細頁面、圖表、程式碼連結與來源說明。</p>
-        </div>
-        <a class="btn btn-secondary" href="/coursework/">檢視全部 16 篇課程詳頁</a>
+        <h2>代表作品</h2>
+        <p class="muted">目前整理的三項真實作品與學習專案。</p>
       </div>
 
-      <div class="grid grid-3">
-        {instructorCards.map((inst) => (
-          <article class="card card-interactive instructor-card">
-            <div class="inst-top">
-              <h3>{inst.name}</h3>
-              <span class="badge badge-accent tabular-nums">{inst.weeks}</span>
+      <div class="projects-stack">
+        {featuredProjects.map((proj) => (
+          <article class:list={['card project-card', { 'has-media': Boolean(proj.image) }]}>
+            <div class="project-content">
+              <h3>{proj.title}</h3>
+              <p class="project-desc">{proj.description}</p>
+              <p class="project-tech">{proj.tech}</p>
+              {proj.href ? (
+                <a
+                  class="inline-link"
+                  href={proj.href}
+                  target={proj.external ? '_blank' : undefined}
+                  rel={proj.external ? 'noopener noreferrer' : undefined}
+                >
+                  {proj.ctaLabel}
+                </a>
+              ) : (
+                <span class="project-note">{proj.note}</span>
+              )}
             </div>
-            <div class="inst-topic">{inst.topic}</div>
-            <p class="inst-outcome">{inst.outcome}</p>
-            <div class="inst-links">
-              {inst.links.map((link) => (
-                <a class="pill-link" href={link.href}>{link.label} →</a>
-              ))}
-            </div>
+
+            {proj.image && (
+              <figure class="project-media">
+                <img src={proj.image.src} alt={proj.image.alt} loading="lazy" />
+              </figure>
+            )}
           </article>
         ))}
       </div>
     </div>
   </section>
 
-  <!-- 4. 自主研究專題 -->
+  <!-- Skills -->
   <section class="section section-alt">
     <div class="container">
       <div class="section-head">
-        <div>
-          <span class="eyebrow">Independent Project</span>
-          <h2>自主研究：Anime Popularity Lab</h2>
-        </div>
+        <h2>技術能力</h2>
+        <p class="muted">列出實際使用過、且在作品中有紀錄的工具與方法。</p>
       </div>
 
-      <div class="apl-feature card">
-        <div class="apl-feature-content">
-          <h3>{animeLabData.title}</h3>
-          <div class="apl-blocks">
-            <div class="apl-block">
-              <strong>研究問題</strong>
-              <span>能否只用動畫基本條件與故事簡介，估計日本 TV 動畫在 MyAnimeList 的長期累積人氣？</span>
-            </div>
-            <div class="apl-block">
-              <strong>核心方法</strong>
-              <span>將 4,672 部動畫按「系列作品」分組切分，避免續作洩漏；結合結構欄位與故事語意向量，比較線性模型與神經網路。</span>
-            </div>
-            <div class="apl-block">
-              <strong>代表結果</strong>
-              <span>在 912 部未見動畫上，加入故事語意後誤差下降 15.4%（MAE 0.91、R² 0.73），線性模型與神經網路表現幾乎相同。</span>
-            </div>
+      <div class="skills-grid">
+        {skillGroups.map((group) => (
+          <div class="skill-item">
+            <h3>{group.category}</h3>
+            <p class="skill-tools">{group.items}</p>
+            <p class="skill-note">{group.note}</p>
           </div>
-          <div class="hero-actions">
-            <a class="btn btn-primary" href="/projects/anime-popularity-lab/">閱讀完整專題與互動案例 →</a>
-          </div>
-        </div>
-
-        <figure class="figure-frame apl-preview-fig">
-          <img
-            src="/artifacts/apl/journey3_simulator_light_1440.png"
-            alt="Anime Popularity Lab 互動分析介面畫面"
-            loading="lazy"
-          />
-          <figcaption class="figure-caption">
-            專題分析介面畫面（使用原創示範案例與合成佔位封面）。
-          </figcaption>
-        </figure>
-      </div>
-    </div>
-  </section>
-
-  <!-- 5. 學習心得 -->
-  <section class="section">
-    <div class="container">
-      <div class="section-head">
-        <div>
-          <span class="eyebrow">Reflection</span>
-          <h2>三個最深的學習心得</h2>
-        </div>
-        <a class="btn btn-secondary" href="/reflection/">閱讀完整學習反思</a>
-      </div>
-
-      <div class="grid grid-3">
-        {takeaways.map((item) => (
-          <article class="card card-interactive takeaway-card">
-            <span class="takeaway-num tabular-nums">{item.num}</span>
-            <h3>{item.title}</h3>
-            <p class="takeaway-body">{item.body}</p>
-            <a class="inline-link" href={item.href}>查看對應案例 →</a>
-          </article>
         ))}
       </div>
     </div>
@@ -312,234 +161,205 @@ const takeaways = [
 
 <style>
   .hero-section {
-    padding-top: clamp(3rem, 6vw, 4.75rem);
-    padding-bottom: clamp(2.5rem, 5vw, 4rem);
+    padding-top: clamp(4rem, 9vw, 6.5rem);
+    padding-bottom: clamp(3.5rem, 8vw, 5.5rem);
   }
 
-  .hero-card {
-    background: linear-gradient(135deg, #ffffff 0%, #f5f7fb 100%);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-lg);
-    padding: clamp(2.25rem, 5vw, 3.75rem);
-    box-shadow: var(--shadow-sm);
+  .hero-inner {
+    max-width: 780px;
+    margin-inline: auto;
+    text-align: left;
   }
 
-  .hero-lead {
-    margin-top: var(--space-4);
-    max-width: 58ch;
+  .hero-kicker {
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--color-accent);
+    margin-bottom: var(--space-3);
   }
 
-  .hero-identity {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2);
+  .hero-name {
+    font-size: clamp(2.5rem, 6vw, 4rem);
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+    color: var(--color-text);
+  }
+
+  .hero-role {
+    font-size: clamp(1.15rem, 2.5vw, 1.45rem);
+    color: var(--color-text-secondary);
+    margin-top: var(--space-3);
+    font-weight: 500;
+  }
+
+  .hero-bio {
+    font-size: var(--text-lg);
+    color: var(--color-text-secondary);
+    line-height: 1.75;
     margin-top: var(--space-5);
+    max-width: 56ch;
   }
 
   .hero-actions {
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-3);
-    margin-top: var(--space-6);
+    margin-top: var(--space-7);
+  }
+
+  .about-row {
+    display: grid;
+    grid-template-columns: 200px minmax(0, 1fr);
+    gap: var(--space-6);
+    align-items: start;
+    max-width: 960px;
+  }
+
+  @media (max-width: 760px) {
+    .about-row {
+      grid-template-columns: 1fr;
+      gap: var(--space-3);
+    }
+  }
+
+  .about-label h2 {
+    font-size: var(--text-2xl);
+  }
+
+  .about-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    font-size: var(--text-base);
+    line-height: 1.8;
+    color: var(--color-text-secondary);
+    max-width: 62ch;
+  }
+
+  .about-body strong {
+    color: var(--color-text);
   }
 
   .section-head {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: flex-end;
-    gap: var(--space-4);
-    margin-bottom: var(--space-6);
+    margin-bottom: var(--space-7);
+  }
+
+  .section-head h2 {
+    font-size: var(--text-3xl);
   }
 
   .section-head p {
     margin-top: var(--space-2);
+    font-size: var(--text-base);
   }
 
-  .panel-card {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-4);
-    min-width: 0;
-  }
-
-  .panel-card h3 {
-    font-size: var(--text-2xl);
-  }
-
-  .panel-intro {
-    font-size: var(--text-sm);
-    color: var(--color-text-secondary);
-    line-height: 1.65;
-  }
-
-  .skill-list,
-  .repo-list {
-    list-style: none;
-    margin: 0;
-    padding: 0;
+  .projects-stack {
     display: grid;
-    gap: var(--space-2);
-    flex-grow: 1;
+    gap: var(--space-5);
   }
 
-  .skill-row,
-  .repo-row {
-    display: flex;
-    flex-direction: column;
-    gap: 0.15rem;
-    padding: var(--space-3) var(--space-4);
-    border-radius: var(--radius-sm);
-    background: var(--color-surface-muted);
-    border: 1px solid var(--color-border);
-    transition: border-color 0.15s ease, background-color 0.15s ease;
-    min-width: 0;
-  }
-
-  .skill-row:hover,
-  .repo-row:hover {
-    border-color: var(--color-accent);
-    background: #ffffff;
-  }
-
-  .skill-row strong,
-  .repo-row strong {
-    font-size: var(--text-sm);
-    color: var(--color-text);
-    overflow-wrap: anywhere;
-  }
-
-  .skill-row span,
-  .repo-row span {
-    font-size: var(--text-xs);
-    color: var(--color-text-secondary);
-  }
-
-  .instructor-card {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-3);
-    min-width: 0;
-  }
-
-  .inst-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: var(--space-2);
-    flex-wrap: wrap;
-  }
-
-  .inst-top h3 {
-    font-size: var(--text-xl);
-  }
-
-  .inst-topic {
-    font-size: var(--text-xs);
-    font-weight: 600;
-    color: var(--color-accent);
-  }
-
-  .inst-outcome {
-    font-size: var(--text-sm);
-    color: var(--color-text-secondary);
-    line-height: 1.65;
-    flex-grow: 1;
-  }
-
-  .inst-links {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2);
-    padding-top: var(--space-2);
-    border-top: 1px solid var(--color-border);
-  }
-
-  .pill-link {
-    font-size: var(--text-xs);
-    font-weight: 600;
-    color: var(--color-accent);
-    background: var(--color-accent-soft);
-    padding: 0.3rem 0.65rem;
-    border-radius: var(--radius-pill);
-  }
-
-  .pill-link:hover {
-    text-decoration: underline;
-  }
-
-  .apl-feature {
+  .project-card {
     display: grid;
-    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-    gap: var(--space-8);
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-6);
     align-items: center;
+    padding: clamp(1.5rem, 3.5vw, 2.25rem);
   }
 
-  @media (max-width: 900px) {
-    .apl-feature {
+  .project-card.has-media {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  }
+
+  @media (max-width: 860px) {
+    .project-card.has-media {
       grid-template-columns: 1fr;
     }
   }
 
-  .apl-feature-content h3 {
-    font-size: var(--text-2xl);
-    line-height: 1.3;
-  }
-
-  .apl-blocks {
-    display: grid;
-    gap: var(--space-3);
-    margin-top: var(--space-5);
-  }
-
-  .apl-block {
-    padding: var(--space-3) var(--space-4);
-    border-radius: var(--radius-sm);
-    background: var(--color-surface-muted);
-    border: 1px solid var(--color-border);
-    display: flex;
-    flex-direction: column;
-    gap: 0.25rem;
-    font-size: var(--text-sm);
-  }
-
-  .apl-block strong {
-    color: var(--color-text);
-  }
-
-  .apl-block span {
-    color: var(--color-text-secondary);
-    line-height: 1.6;
-  }
-
-  .takeaway-card {
+  .project-content {
     display: flex;
     flex-direction: column;
     gap: var(--space-3);
     min-width: 0;
   }
 
-  .takeaway-num {
-    font-size: var(--text-xs);
-    font-weight: 700;
-    color: var(--color-accent);
-    letter-spacing: 0.08em;
+  .project-content h3 {
+    font-size: var(--text-2xl);
   }
 
-  .takeaway-card h3 {
-    font-size: var(--text-xl);
-    line-height: 1.35;
+  .project-desc {
+    font-size: var(--text-base);
+    color: var(--color-text-secondary);
+    line-height: 1.7;
+    max-width: 60ch;
   }
 
-  .takeaway-body {
+  .project-tech {
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+    font-weight: 500;
+  }
+
+  .project-note {
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+  }
+
+  .project-media {
+    margin: 0;
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    border: 1px solid var(--color-border);
+    background: #fff;
+  }
+
+  .project-media img {
+    display: block;
+    width: 100%;
+    max-height: 300px;
+    object-fit: cover;
+    object-position: top;
+  }
+
+  .skills-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-6) var(--space-8);
+  }
+
+  @media (max-width: 720px) {
+    .skills-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .skill-item {
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--color-border-strong);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+
+  .skill-item h3 {
+    font-size: var(--text-lg);
+  }
+
+  .skill-tools {
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--color-text);
+  }
+
+  .skill-note {
     font-size: var(--text-sm);
     color: var(--color-text-secondary);
     line-height: 1.65;
-    flex-grow: 1;
   }
 
   .inline-link {
     font-size: var(--text-sm);
     font-weight: 600;
+    align-self: flex-start;
   }
 </style>

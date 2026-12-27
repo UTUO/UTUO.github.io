@@ -1,6 +1,5 @@
 ---
 import type { CourseworkStatus } from '../data/schema';
-import { SUPPLEMENTARY_LABEL } from '../data/coursework';
 
 export interface Props {
   status: CourseworkStatus;
@@ -17,12 +16,12 @@ const {
 } = Astro.props;
 
 const statusInfo: Record<CourseworkStatus, { short: string; full: string; tone: string }> = {
-  A: { short: 'Status A', full: 'Status A · 完整保留且已驗證', tone: 'badge-success' },
-  B: { short: 'Status B', full: 'Status B · 原截圖＋獨立補充實跑', tone: 'badge-accent' },
-  C: { short: 'Status C', full: 'Status C · 教材對齊＋獨立實跑／整合', tone: 'badge-accent' },
-  D: { short: 'Status D', full: 'Status D · 跨課程關聯作品', tone: 'badge-warning' },
-  E: { short: 'Status E', full: 'Status E · 僅課綱理論銜接（無作業檔）', tone: 'badge-neutral' },
-  F: { short: 'Status F', full: 'Status F · 校慶停課節點', tone: 'badge-neutral' },
+  A: { short: '課堂實作', full: '課堂實作', tone: 'badge-success' },
+  B: { short: '課堂整理', full: '課堂整理', tone: 'badge-accent' },
+  C: { short: '課堂整理', full: '課堂整理', tone: 'badge-accent' },
+  D: { short: '跨課程作品', full: '跨課程作品', tone: 'badge-warning' },
+  E: { short: '課堂概念', full: '課堂概念（無獨立作業）', tone: 'badge-neutral' },
+  F: { short: '停課週', full: '停課週', tone: 'badge-neutral' },
 };
 
 const info = statusInfo[status];
@@ -33,12 +32,12 @@ const info = statusInfo[status];
     {compact ? info.short : info.full}
   </span>
   {isSupplementary && (
-    <span class="badge badge-supp" title={SUPPLEMENTARY_LABEL}>
-      {compact ? '獨立補充實跑' : SUPPLEMENTARY_LABEL}
+    <span class="badge badge-supp">
+      含補充實作
     </span>
   )}
   {isCrossCourse && (
-    <span class="badge badge-warning">跨課程獨立分區</span>
+    <span class="badge badge-warning">其他課程</span>
   )}
 </div>
 

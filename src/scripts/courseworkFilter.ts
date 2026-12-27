@@ -10,19 +10,25 @@ function initCourseworkFilter() {
   const emptyStateEl = root.querySelector<HTMLElement>('[data-empty-state]');
 
   let activeInstructor = 'all';
-  let activeStatus = 'all';
+  let activeCategory = 'all';
 
   const applyFilters = () => {
     let visible = 0;
 
     for (const card of cards) {
       const cardInstructor = card.dataset.instructor ?? '';
-      const cardStatus = card.dataset.status ?? '';
+      const cardCategory = card.dataset.category ?? '';
+      const hasSupplementary = card.dataset.supplementary === 'true';
 
       const matchesInstructor = activeInstructor === 'all' || cardInstructor === activeInstructor;
-      const matchesStatus = activeStatus === 'all' || cardStatus === activeStatus;
-      const show = matchesInstructor && matchesStatus;
+      let matchesCategory = true;
+      if (activeCategory === 'supplementary') {
+        matchesCategory = hasSupplementary;
+      } else if (activeCategory !== 'all') {
+        matchesCategory = cardCategory === activeCategory;
+      }
 
+      const show = matchesInstructor && matchesCategory;
       card.hidden = !show;
       if (show) visible += 1;
     }
@@ -43,7 +49,7 @@ function initCourseworkFilter() {
 
   for (const btn of statusButtons) {
     btn.addEventListener('click', () => {
-      activeStatus = btn.dataset.statusFilter ?? 'all';
+      activeCategory = btn.dataset.statusFilter ?? 'all';
       for (const b of statusButtons) {
         const isCurrent = b === btn;
         b.classList.toggle('is-active', isCurrent);
@@ -55,7 +61,7 @@ function initCourseworkFilter() {
 
   resetBtn?.addEventListener('click', () => {
     activeInstructor = 'all';
-    activeStatus = 'all';
+    activeCategory = 'all';
     if (instructorSelect) {
       instructorSelect.value = 'all';
     }

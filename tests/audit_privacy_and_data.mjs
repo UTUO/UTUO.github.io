@@ -457,7 +457,10 @@ function checkDistOutput(matchers) {
         footerErrors.push(`${relFromDist}: missing <footer class="site-footer">`);
       } else {
         const footerText = footerMatch[1].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
-        for (const reqToken of ['蕭仲恩', '輔仁大學醫學系', 'DTG0013027', 'UTUO']) {
+        const reqTokens = relFromDist.startsWith('coursework/')
+          ? ['蕭仲恩', '輔仁大學醫學系', 'DTG0013027', 'UTUO']
+          : ['蕭仲恩', '輔仁大學醫學系', 'UTUO'];
+        for (const reqToken of reqTokens) {
           if (!footerText.includes(reqToken)) {
             footerErrors.push(`${relFromDist}: footer missing "${reqToken}"`);
           }

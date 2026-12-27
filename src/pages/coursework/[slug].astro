@@ -27,9 +27,10 @@ const { item, prevItem, nextItem } = Astro.props;
 ---
 
 <BaseLayout
-  title={`${item.weekCode} ${item.title}｜蕭仲恩機器學習作品集`}
+  title={`${item.weekCode} ${item.title}｜蕭仲恩`}
   description={item.summary}
   currentPath={`/coursework/${item.slug}/`}
+  showCourseContext={true}
 >
   <article class="section">
     <div class="container detail-container">
@@ -61,13 +62,13 @@ const { item, prevItem, nextItem } = Astro.props;
 
         {item.isSupplementary && item.supplementaryNote && (
           <div class="callout callout-warning supp-banner">
-            <strong>誠實標記：</strong>{item.supplementaryNote}。所有補充實跑數值與圖表皆來自可重現腳本之真實本機執行輸出，絕不冒充原課堂過去繳交檔案。
+            <strong>補充說明：</strong>本單元部分圖表與數據為課後於本機重新執行的補充實作，並非當時課堂繳交的原檔。
           </div>
         )}
 
         {item.isCrossCourse && (
           <div class="callout callout-accent supp-banner">
-            <strong>跨課程界線聲明：</strong>本作品屬 {item.crossCourseName} 產出（Status D），獨立列示於此以供方法論對照，不列入《115-1 機器學習》各週作業計數。
+            <strong>來源說明：</strong>本作品為修習 {item.crossCourseName} 時完成，獨立列於此處供方法對照，不計入本課程每週作業。
           </div>
         )}
       </header>
