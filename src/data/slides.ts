@@ -1,10 +1,5 @@
 import { profile } from './profile';
-import { instructors } from './instructors';
-import {
-  courseworkItems,
-  mainSemesterItems,
-  crossCourseItems,
-} from './coursework';
+import { courseworkItems } from './coursework';
 import { animeLabData } from './animeLab';
 import type { BarChartDatum, CourseworkItem } from './schema';
 
@@ -25,10 +20,8 @@ export interface SlideDefinition {
     | 'cover'
     | 'instructors'
     | 'coursework'
-    | 'apl-design'
-    | 'apl-results'
-    | 'reflection'
-    | 'github-qa';
+    | 'apl-overview'
+    | 'closing';
   keyMetrics?: SlideMetric[];
   bullets?: Array<{ title: string; detail: string }>;
   chart?: {
@@ -48,293 +41,198 @@ const bySlug = (slug: string): CourseworkItem => {
   return found;
 };
 
-const w04 = bySlug('w04-decision-tree');
-const w05 = bySlug('w05-rf-clustering');
-const w06 = bySlug('w06-lda-qda-svm');
-const w09 = bySlug('w09-git-github');
-const w10 = bySlug('w10-ensemble-baseball');
-const w11 = bySlug('w11-neural-networks-gap');
-const w12 = bySlug('w12-rnn-cgm');
-const w13 = bySlug('w13-campus-holiday');
-const w14 = bySlug('w14-cnn-filters');
 const w15 = bySlug('w15-timeseries-vs-rnn');
-const w16 = bySlug('w16-final-showcase');
-
-const mainInstructors = instructors.filter((inst) => inst.isMainInstructor);
-const moduleInstructor = instructors.find((inst) => inst.id === 'course-module');
-
-const statusCounts = {
-  A: mainSemesterItems.filter((i) => i.status === 'A').length,
-  B: mainSemesterItems.filter((i) => i.status === 'B').length,
-  C: mainSemesterItems.filter((i) => i.status === 'C').length,
-  E: mainSemesterItems.filter((i) => i.status === 'E').length,
-  F: mainSemesterItems.filter((i) => i.status === 'F').length,
-  D: crossCourseItems.length,
-  supplementary: mainSemesterItems.filter((i) => i.isSupplementary).length,
-};
-
-const aplN1 = animeLabData.frozenModels.find((m) => m.id === 'N1')!;
-const aplR1 = animeLabData.frozenModels.find((m) => m.id === 'R1')!;
-const aplN0 = animeLabData.frozenModels.find((m) => m.id === 'N0')!;
 const aplB0 = animeLabData.frozenModels.find((m) => m.id === 'B0')!;
-const aplPrimaryN = animeLabData.bootstrapResults.find((b) =>
-  b.comparison.startsWith('N0'),
-)!;
-const aplPrimaryB = animeLabData.bootstrapResults.find((b) =>
-  b.comparison.startsWith('B2'),
-)!;
+const aplN0 = animeLabData.frozenModels.find((m) => m.id === 'N0')!;
+const aplR1 = animeLabData.frozenModels.find((m) => m.id === 'R1')!;
+const aplN1 = animeLabData.frozenModels.find((m) => m.id === 'N1')!;
 
 export const presentationSlides: SlideDefinition[] = [
   {
     index: 1,
     id: 'slide-1-cover',
-    kicker: `${profile.courseTitle}（${profile.courseCode}）· ${profile.oralDateLabel}`,
+    kicker: `輔仁大學醫學系 · ${profile.courseTitle}（${profile.courseCode}）`,
     title: profile.positioningTitle,
     subtitle:
-      '以醫學訓練的假設檢定與誤差代價意識，建立可重現、防洩漏、誠實揭露邊界的機器學習作品集',
+      '我是蕭仲恩。這份作品集整理了五位教師的機器學習實作，以及日本動畫人氣預測專題，分享如何以重視證據與風險的視角看待模型。',
     layout: 'cover',
     keyMetrics: [
       {
-        label: '公開身分與課程',
-        value: `${profile.name} · ${profile.department}`,
-        detail: `GitHub：${profile.githubHandle} · ${profile.courseSchedule}`,
+        label: '報告人',
+        value: profile.name,
+        detail: `${profile.department} · 2026/12/28`,
         tone: 'accent',
       },
       {
-        label: '五位教師盤點覆蓋',
-        value: `${mainInstructors.length} 位教師 / ${mainSemesterItems.length} 週`,
-        detail: `Status A ${statusCounts.A} 週 · 補充實跑 ${statusCounts.supplementary} 週 · 跨課程 Status D ${statusCounts.D} 項`,
+        label: '公開作品集',
+        value: `GitHub @${profile.githubHandle}`,
+        detail: 'UTUO.github.io 個人電子履歷',
+        tone: 'default',
+      },
+      {
+        label: '課程範圍',
+        value: '5 位授課教師',
+        detail: '從資料降維、樹模型到序列深度學習',
         tone: 'success',
       },
       {
-        label: 'APL 凍結盲測 (N1)',
-        value: `MAE ${aplN1.mae.toFixed(4)}`,
-        detail: `N=912 / 669 群 · R² ${aplN1.r2.toFixed(4)} · 語意增益 -${aplPrimaryN.pctReduction.toFixed(2)}%`,
-        tone: 'success',
-      },
-      {
-        label: '時序公平基準 (W15)',
-        value: `${w15.metrics[0].value} vs ${w15.metrics[1].value}`,
-        detail: `SARIMA (${w15.metrics[0].value}) 勝過 LSTM (${w15.metrics[1].value}) · 實證簡單模型紀律`,
+        label: '自主研究專題',
+        value: '4,672 部動畫',
+        detail: 'Anime Popularity Lab 人氣估計',
         tone: 'accent',
       },
     ],
     extra: {
-      gradingWeights: w16.metrics.map((m) => ({
-        label: m.label,
-        value: m.value,
-        detail: m.detail,
-      })),
-      positioningNote: profile.summaryParagraphs[0],
+      gradingWeights: [
+        { label: 'GitHub 網站與數位履歷', value: '40%' },
+        { label: '五位教師作業成果', value: '35%' },
+        { label: '額外自主資料分析', value: '15%' },
+        { label: '現場口頭問答', value: '10%' },
+      ],
+      skills: [
+        '監督式分類與迴歸（決策樹、RF、XGBoost、LDA/QDA、SVM）',
+        '非監督降維與分群（PCA、t-SNE、K-means、Ward.D2）',
+        '深度學習與時間序列（RNN/LSTM/GRU、CNN、SARIMA）',
+        '版本控制與網站呈現（Git / GitHub、Astro 靜態網頁）',
+      ],
     },
   },
   {
     index: 2,
     id: 'slide-2-instructors',
-    kicker: 'Slide 02 · 五位共授教師全學期盤點（35% 評分核心）',
-    title: '以「問題類型 × 驗證邊界」串聯全學期學習地圖',
-    subtitle: `涵蓋 ${mainInstructors.map((i) => i.name).join('、')} 五位教師與 W06 統計分類模組，誠實區分 Status A–F 與獨立補充實跑`,
+    kicker: '02 · 五位教師課程成果總覽',
+    title: '一學期五位教師的學習地圖與成果',
+    subtitle: '每個單元都保留完整五段式詳細頁面、圖表與程式碼連結，供課後深入檢閱。',
     layout: 'instructors',
     extra: {
-      instructors: mainInstructors.map((inst) => ({
-        name: inst.name,
-        weeks: inst.weeks.join(' · '),
-        role: inst.roleLabel,
-        highlights: inst.coreTopics.slice(0, 3).join(' / '),
-      })),
-      moduleNote: moduleInstructor
-        ? `${moduleInstructor.name}：HW01 乳癌 98.26%（已繳交）＋ Case2 瑞士紙幣補充實跑`
-        : '',
-      statusSummary: [
-        { code: 'A', label: '完整驗證', count: statusCounts.A },
-        { code: 'B', label: '截圖＋補實跑', count: statusCounts.B },
-        { code: 'C', label: '教材＋補實跑/整合', count: statusCounts.C },
-        { code: 'D', label: '跨課程獨立區', count: statusCounts.D },
-        { code: 'E', label: `理論銜接缺口 (${w11.weekCode})`, count: statusCounts.E },
-        { code: 'F', label: `校慶停課 (${w13.weekCode})`, count: statusCounts.F },
+      instructors: [
+        {
+          name: '蔡嘉仁',
+          weeks: 'W01 · W06 · W11 · W16',
+          topic: '導論、統計分類與作品集',
+          outcome: '建立電子履歷架構；W06 乳癌與紙幣分類達 98.26%，聚焦漏診風險。',
+        },
+        {
+          name: '游鎮瑋',
+          weeks: 'W02 · W14',
+          topic: '降維分析與 CNN 影像',
+          outcome: '比較標準化對 PCA / t-SNE 的影響；完成手寫卷積濾鏡與小型形狀分類。',
+        },
+        {
+          name: '盧宏益',
+          weeks: 'W03 · W04 · W05',
+          topic: '決策樹、隨機森林與分群',
+          outcome: '1-SE 剪枝精簡至 4 葉（97.12%），並驗證 Z-標準化對分群純度的關鍵影響。',
+        },
+        {
+          name: '龔一鴻',
+          weeks: 'W09 · W10',
+          topic: 'Git / GitHub 與集成學習',
+          outcome: '建立分支與協作紀錄；棒球薪資預測確認隨機森林誤差最低（MSE 0.1865）。',
+        },
+        {
+          name: '吳周駿',
+          weeks: 'W12 · W15',
+          topic: '血糖 RNN 與時間序列',
+          outcome: '模擬血糖 30 分鐘預測（LSTM 9.96 mg/dL）；CO₂ 長期預測 SARIMA 勝過 LSTM。',
+        },
       ],
     },
   },
   {
     index: 3,
     id: 'slide-3-coursework',
-    kicker: 'Slide 03 · 代表課程實證精選（Observed & Supplementary）',
-    title: '從臨床漏診代價、集成防洩漏到時序基準公平對決',
-    subtitle: '每項公開指標皆可追溯至原課程 Notebook 或本機 JSON 補充實跑輸出',
+    kicker: '03 · 代表性作業亮點',
+    title: '從醫學漏診風險到簡單基準模型的威力',
+    subtitle: '挑選三個最能代表本學期收穫的課堂實作。',
     layout: 'coursework',
     bullets: [
       {
-        title: `${w06.weekCode} 乳癌診斷與瑞士紙幣先驗校正（${w06.metrics[0].value}）`,
-        detail: `WDBC 四模型準確率皆為 98.26%，但 QDA 與 Linear SVM 敏感度達 ${w06.metrics[1].value}（僅 1 例 FN）；瑞士紙幣套用 1% 偽鈔先驗後 QDA 每千張預期成本由 164.83 降至 ${w06.metrics[3].value.replace(' / 1k', '')}。`,
+        title: 'W06 乳癌與偽鈔分類｜不只看準確率',
+        detail: '四個模型準確率同為 98.26%，但 QDA 與 Linear SVM 將惡性漏診（FN）降到 1 例；偽鈔 1% 低盛行率下，校正先驗機率後 QDA 誤報大幅減少。',
       },
       {
-        title: `${w10.weekCode} 棒球球員薪資集成學習（RF Test MSE ${w10.metrics[0].value}）`,
-        detail: `n=263 嚴格移除 Salary 目標洩漏後，Random Forest (${w10.metrics[0].value}) 優於 XGBoost (${w10.metrics[1].value})、CART (${w10.metrics[2].value}) 與 GLM (${w10.metrics[3].value})。`,
+        title: 'W10 棒球薪資｜移除洩漏後的集成比較',
+        detail: '排除原始薪資欄位避免偷看答案後，隨機森林（MSE 0.1865）比 XGBoost（0.2130）與線性模型（0.3958）更穩健。',
       },
       {
-        title: `${w12.weekCode} CGM 血糖預測 & ${w15.weekCode} Mauna Loa 時序基準對決`,
-        detail: `W12 多變量 LSTM 將 30m RMSE 降至 ${w12.metrics[0].value}（1h 回看 11.24 勝過 3h 13.75）；W15 60 期 CO₂ 預測 SARIMA ${w15.metrics[0].value}（MASE 0.678）完勝 LSTM ${w15.metrics[1].value}。`,
-      },
-      {
-        title: `補充實跑矩陣：${w04.weekCode} / ${w05.weekCode} / ${w14.weekCode}`,
-        detail: `W04 1-SE 剪枝 4 葉維持 ${w04.metrics[2].value}；W05 Z-標準化 Ward.D2 純度 ${w05.metrics[1].value} vs 未標準化 K-means ${w05.metrics[2].value}；W14 離線 4 形狀 CNN 達 ${w14.metrics[0].value}。`,
+        title: 'W12 血糖預測｜多變量資訊勝過堆層數',
+        detail: '加入飲食與胰島素等協變量後，多變量 LSTM 的 30 分鐘預測誤差由 12.11 降至 9.96 mg/dL。',
       },
     ],
     chart: w15.chart
       ? {
-          title: w15.chart.title,
-          subtitle: w15.chart.subtitle,
-          lowerIsBetter: w15.chart.lowerIsBetter,
+          title: 'W15 CO₂ 60 期預測 RMSE（越低越好）',
+          subtitle: '具明顯趨勢與季節性時，傳統 SARIMA（0.945）完勝 LSTM（1.517）',
+          lowerIsBetter: true,
           data: w15.chart.data,
         }
       : undefined,
-    extra: {
-      w10Chart: w10.chart
-        ? {
-            title: 'W10 棒球對數薪資 Test MSE（n=53）',
-            data: w10.chart.data,
-          }
-        : undefined,
-    },
   },
   {
     index: 4,
-    id: 'slide-4-apl-design',
-    kicker: 'Slide 04 · 獨立研究（15%）：Anime Popularity Lab 問題與防洩漏設計',
-    title: '以日本 TV 動畫簡介與結構資料估計累積對數人氣',
-    subtitle: '跨課程延伸整合（final_v1_001 ＋ final_v2_001）· 嚴格定位為回溯估計，非開播前預測',
-    layout: 'apl-design',
+    id: 'slide-4-apl',
+    kicker: '04 · 自主資料分析專題',
+    title: 'Anime Popularity Lab：日本 TV 動畫人氣估計',
+    subtitle: '把故事簡介與基本條件轉化為特徵，在未見動畫上驗證模型能學到多少訊號。',
+    layout: 'apl-overview',
+    chart: {
+      title: '未見動畫測試誤差 MAE（越低越好，N=912）',
+      subtitle: '加入故事語意後誤差下降 15.4%，線性 Ridge（R1）與神經網路（N1）幾乎平手',
+      lowerIsBetter: true,
+      data: [
+        { label: 'B0 · 僅看年代均值', value: aplB0.mae, displayValue: aplB0.mae.toFixed(2) },
+        { label: 'N0 · MLP（僅結構欄位）', value: aplN0.mae, displayValue: aplN0.mae.toFixed(2) },
+        { label: 'R1 · Ridge（結構＋語意）', value: aplR1.mae, displayValue: aplR1.mae.toFixed(2), highlight: true },
+        { label: 'N1 · MLP（結構＋語意）', value: aplN1.mae, displayValue: aplN1.mae.toFixed(2), highlight: true },
+      ],
+    },
     extra: {
-      funnelSteps: animeLabData.funnelSteps,
-      leakageControls: animeLabData.leakageControls,
-      pilotNote: animeLabData.pilotExclusionNote,
-      targetFormula: 'y = ln(1 + Members)',
-      featureSummary: `${animeLabData.featureEngineering.structuredDims} ＋ T0 (${animeLabData.featureEngineering.textEncoders[0].dims}) / T (${animeLabData.featureEngineering.textEncoders[1].dims})`,
+      summaryPoints: [
+        {
+          title: '研究問題',
+          detail: '能否只用動畫基本條件與故事簡介，估計它在 MyAnimeList 的長期累積人氣？',
+        },
+        {
+          title: '核心方法',
+          detail: '將 4,672 部動畫按「系列作品」分組切分（3,760 訓練 / 912 測試），避免同一部作品的續作同時出現在訓練與測試集。',
+        },
+        {
+          title: '代表結果',
+          detail: '加入故事語意向量後，誤差下降 15.4%（MAE 降至 0.91、R² 達 0.73），顯示故事描述本身提供重要資訊。',
+        },
+      ],
+      screenshotSrc: '/artifacts/apl/journey3_simulator_light_1440.png',
+      screenshotAlt: 'Anime Popularity Lab 互動分析介面畫面',
+      screenshotCaption: '專題分析介面畫面（原創示範案例與合成佔位封面）',
     },
   },
   {
     index: 5,
-    id: 'slide-5-apl-results',
-    kicker: 'Slide 05 · 實證結果、群組 Bootstrap 與 v2 雙延伸驗證',
-    title: `N1 達 MAE ${aplN1.mae.toFixed(4)}（R² ${aplN1.r2.toFixed(4)}），語意向量貢獻 -${aplPrimaryN.pctReduction.toFixed(2)}% 誤差降幅`,
-    subtitle: '凍結盲測（N=912, G=669）、2,000 次群組重抽樣與 F04 / F07 零窺視訓練池驗證',
-    layout: 'apl-results',
-    chart: {
-      title: '凍結盲測集 7 模型 Test MAE 對照（越低越好）',
-      subtitle: `N1 (${aplN1.mae.toFixed(4)}) 與 R1 (${aplR1.mae.toFixed(4)}) 僅差 0.0011，證實主要增益來自 768d 語意表徵`,
-      lowerIsBetter: true,
-      data: animeLabData.frozenModels.map((m) => ({
-        label: m.id === 'N1' ? 'N1 · MLP (S+T)' : `${m.id} · ${m.featureSet}`,
-        value: m.mae,
-        displayValue: `${m.mae.toFixed(4)} (R² ${m.r2.toFixed(3)})`,
-        highlight: m.isRecommended || m.id === 'R1',
-      })),
-    },
-    extra: {
-      bootstraps: [aplPrimaryN, aplPrimaryB, animeLabData.bootstrapResults[2], animeLabData.bootstrapResults[3]],
-      v2Highlights: [
-        {
-          code: 'F03 不確定性',
-          value: `80% / 90% 覆蓋率 79.9% / 89.9%`,
-          detail: `N1 三折 OOF MAE ${animeLabData.v2Extensions.f03.oofMae} · 年代 ECDF 對照`,
-        },
-        {
-          code: 'F04 語意檢索',
-          value: `AUC-ROC ${animeLabData.v2Extensions.f04.aucRoc}`,
-          detail: `同系列餘弦 ${animeLabData.v2Extensions.f04.sameSeriesCosine.split('（')[0]} vs 跨系列 ${animeLabData.v2Extensions.f04.randomCrossCosine.split('（')[0]} · δ ${animeLabData.v2Extensions.f04.cliffsDelta.split('（')[0]}`,
-        },
-        {
-          code: 'F07 去獎項評分',
-          value: 'Track 1 MAE 0.5082 / Track 2 0.5944',
-          detail: '移除 Award Winning（42d S_clean）並通過 2021–2025 時間外推 5 項停損閘門',
-        },
-      ],
-      baselineCompare: `N0 (${aplN0.mae.toFixed(4)}) → N1 (${aplN1.mae.toFixed(4)}) · B0 (${aplB0.mae.toFixed(4)})`,
-    },
-  },
-  {
-    index: 6,
-    id: 'slide-6-reflection',
-    kicker: 'Slide 06 · 跨領域學習反思與研究誠信',
-    title: '從醫學臨床思維凝鍊出的四條機器學習準則',
-    subtitle: '以數據驗證而非直覺臆測作為模型選用與AI協作的最後防線',
-    layout: 'reflection',
+    id: 'slide-5-closing',
+    kicker: '05 · 學習心得與作品集入口',
+    title: '從課堂作業走向可持續累積的電子履歷',
+    subtitle: '謝謝五位老師與各位同學的聆聽，歡迎透過 GitHub 與詳細頁面檢閱並指教。',
+    layout: 'closing',
     bullets: [
       {
-        title: '01｜臨床誤判非對稱代價（FN vs. FP）',
-        detail: `W06 WDBC 相同 98.26% 準確率下，QDA／Linear SVM 將漏診減半（97.67% vs 95.35%）；低盛行率 1% 時必須校正先驗，避免真實部署大量誤報。`,
+        title: '01｜看懂「錯在哪裡」，比準確率更重要',
+        detail: '醫學篩檢與低盛行率情境中，漏診與誤報代價不同，指標選擇必須回到問題本身。',
       },
       {
-        title: '02｜公平基準與簡單模型紀律（p > n 警覺）',
-        detail: `W15 SARIMA (0.945) 勝過 LSTM (1.517)、W10 RF (0.1865) 勝過 XGBoost (0.2130)、APL 線性 R1 (0.9126) 幾乎追平 MLP N1 (0.9115)。`,
+        title: '02｜最複雜的模型不一定最好',
+        detail: '從 CO₂（SARIMA 勝 LSTM）到動畫專題（Ridge 追平 MLP），公平比較才能看到真實增益。',
       },
       {
-        title: '03｜前處理隔離與尺度陷阱防護',
-        detail: `W02/W05 實證未標準化會讓 Silhouette 虛高 (0.5747) 卻使純度跌至 68.51%；PCA、字典擬合與群組隔離皆嚴格鎖在訓練折內。`,
-      },
-      {
-        title: '04｜誠實邊界與 AI 協作可審計性',
-        detail: `誠實標註 ${w11.weekCode} (Status ${w11.status})、${w13.weekCode} (Status ${w13.status})、APL 影像停損 (STOPPED_DEFERRED) 與獨立重算誤差（${animeLabData.independentAudit.metricsError.split('（')[0]} / Bootstrap ${animeLabData.independentAudit.bootstrapError.split('（')[0]}）。`,
+        title: '03｜把每次練習變成可追溯的作品',
+        detail: '清楚標示資料來源、補充實作與研究限制，讓每份報告都禁得起檢驗。',
       },
     ],
-    keyMetrics: [
-      {
-        label: '獨立指標重算誤差',
-        value: '< 3×10⁻⁸',
-        detail: '6,384 筆凍結預測獨立驗證',
-        tone: 'success',
-      },
-      {
-        label: 'Bootstrap 重算精度',
-        value: '< 1×10⁻¹⁵',
-        detail: '2,000 次群組重抽樣 seed=42',
-        tone: 'success',
-      },
-      {
-        label: '隱私與路徑掃描',
-        value: '0 洩漏',
-        detail: '零學號 / 零 Email / 零本機路徑',
-        tone: 'accent',
-      },
-    ],
-  },
-  {
-    index: 7,
-    id: 'slide-7-github-qa',
-    kicker: 'Slide 07 · GitHub 公開生態系與教師 Q&A 準備',
-    title: '完整交付架構、開源邊界與互動展示入口',
-    subtitle: `感謝五位教師指導 · ${profile.name}（${profile.department} / GitHub ${profile.githubHandle}）`,
-    layout: 'github-qa',
     extra: {
       repos: [
-        {
-          name: 'UTUO/UTUO.github.io',
-          role: '個人數位作品集目標站（Astro Static + TS + 16:9 簡報）',
-          href: '/',
-        },
-        {
-          name: 'UTUO/Baseball_Ensemble_Learning',
-          role: `W10 棒球集成學習（已排除 Salary 洩漏 · RF MSE ${w10.metrics[0].value}）`,
-          href: `/coursework/${w10.slug}/`,
-        },
-        {
-          name: 'UTUO/Ensemble_Learning',
-          role: 'W10 集成學習教材演練與環境設定',
-          href: `/coursework/${w10.slug}/`,
-        },
-        {
-          name: 'UTUO/git-tutorial',
-          role: `W09 Git/GitHub 版本控制實作（${w09.metrics[0].value}）`,
-          href: `/coursework/${w09.slug}/`,
-        },
-      ],
-      aplBoundary: animeLabData.openSourceBoundary.releaseCandidateNote,
-      qaTopics: [
-        '醫學 × ML 定位與 FN/FP 代價',
-        'W15 SARIMA vs LSTM 與 p > n 基準',
-        'W05 標準化陷阱與 W10 防洩漏',
-        'APL 群組隔離、影像停損與 F04/F07',
-        'AI 協作驗證（SHA-256 與獨立重算）',
+        { name: 'UTUO/UTUO.github.io', desc: '本作品集網站原始碼', href: 'https://github.com/UTUO/UTUO.github.io' },
+        { name: 'UTUO/Baseball_Ensemble_Learning', desc: '棒球薪資預測實作', href: 'https://github.com/UTUO/Baseball_Ensemble_Learning' },
+        { name: 'UTUO/git-tutorial', desc: 'Git 分支與協作練習', href: 'https://github.com/UTUO/git-tutorial' },
       ],
       githubUrl: profile.githubUrl,
     },

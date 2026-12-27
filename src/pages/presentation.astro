@@ -4,7 +4,7 @@ import '../styles/global.css';
 import '../styles/presentation.css';
 import { profile } from '../data/profile';
 import { presentationSlides } from '../data/slides';
-import type { AplBootstrapResult, BarChartDatum, FunnelStep } from '../data/schema';
+import type { BarChartDatum } from '../data/schema';
 
 const totalSlides = presentationSlides.length;
 
@@ -22,7 +22,7 @@ const barWidthPct = (value: number, data: BarChartDatum[]): string => {
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       name="description"
-      content="蕭仲恩 115-1 機器學習（DTG0013027）16:9 七頁期末口頭簡報模式。"
+      content="蕭仲恩 115-1 機器學習（DTG0013027）16:9 五頁期末口頭簡報模式。"
     />
     <title>16:9 簡報模式｜蕭仲恩 115-1 機器學習作品集</title>
   </head>
@@ -117,23 +117,19 @@ const barWidthPct = (value: number, data: BarChartDatum[]): string => {
 
                     <div class="s-grid-asym">
                       <div class="s-card">
-                        <h2 class="s-heading-sm">核心定位與醫學臨床視角</h2>
-                        <p class="s-detail">{String(extra.positioningNote ?? '')}</p>
-                        <div class="s-pill-row">
-                          <span class="s-pill s-pill-accent">{profile.name} · {profile.department}</span>
-                          <span class="s-pill">GitHub：{profile.githubHandle}</span>
-                          <span class="s-pill s-pill-success">全站零私密個資 / 零外部依賴</span>
-                        </div>
+                        <h2 class="s-heading-sm">數位履歷核心能力</h2>
+                        {(extra.skills as string[] ?? []).map((sk) => (
+                          <div class="s-detail">• {sk}</div>
+                        ))}
                       </div>
 
                       <div class="s-card">
-                        <h2 class="s-heading-sm">期末評分結構對齊（W01 規範）</h2>
+                        <h2 class="s-heading-sm">今日報告架構（3–5 分鐘）</h2>
                         <div class="s-grid-2">
-                          {(extra.gradingWeights as Array<{ label: string; value: string; detail: string }> ?? []).map((g) => (
+                          {(extra.gradingWeights as Array<{ label: string; value: string }> ?? []).map((g) => (
                             <div>
                               <span class="s-label">{g.label}</span>
                               <div class="s-value s-value-accent">{g.value}</div>
-                              <div class="s-detail">{g.detail}</div>
                             </div>
                           ))}
                         </div>
@@ -143,47 +139,23 @@ const barWidthPct = (value: number, data: BarChartDatum[]): string => {
                 )}
 
                 {slide.layout === 'instructors' && (
-                  <>
-                    <div class="s-grid-3">
-                      {(extra.instructors as Array<{ name: string; weeks: string; role: string; highlights: string }> ?? []).map((inst) => (
-                        <div class="s-card">
-                          <div class="s-pill-row" style="justify-content: space-between; align-items: center;">
-                            <h2 class="s-heading-sm">{inst.name}</h2>
-                            <span class="s-pill s-pill-accent">{inst.weeks}</span>
-                          </div>
-                          <div class="s-label" style="color: var(--color-accent);">{inst.role}</div>
-                          <p class="s-detail">{inst.highlights}</p>
-                        </div>
-                      ))}
-
-                      <div class="s-card s-card-warning">
+                  <div class="s-grid-3">
+                    {(extra.instructors as Array<{ name: string; weeks: string; topic: string; outcome: string }> ?? []).map((inst) => (
+                      <div class="s-card">
                         <div class="s-pill-row" style="justify-content: space-between; align-items: center;">
-                          <h2 class="s-heading-sm">W06 模組與 Status D</h2>
-                          <span class="s-pill s-pill-warning">誠實標註</span>
+                          <h2 class="s-heading-sm">{inst.name}</h2>
+                          <span class="s-pill s-pill-accent">{inst.weeks}</span>
                         </div>
-                        <p class="s-detail">{String(extra.moduleNote ?? '')}</p>
-                        <p class="s-detail">鄰近《巨量資料探勘》作業（關聯規則、企鵝 KNN）獨立置於 Status D 專區。</p>
+                        <div class="s-label" style="color: var(--color-accent);">{inst.topic}</div>
+                        <p class="s-detail">{inst.outcome}</p>
                       </div>
-                    </div>
-
-                    <div class="s-card">
-                      <div class="s-pill-row" style="justify-content: space-between; align-items: center;">
-                        <h2 class="s-heading-sm">全學期盤點狀態分布（Status A–F 透明分類）</h2>
-                        <div class="s-pill-row">
-                          {(extra.statusSummary as Array<{ code: string; label: string; count: number }> ?? []).map((st) => (
-                            <span class:list={['s-pill', st.code === 'A' ? 's-pill-success' : st.code === 'E' || st.code === 'D' ? 's-pill-warning' : '']}>
-                              Status {st.code}（{st.label}）：{st.count}
-                            </span>
-                          ))}
-                        </div>
-                      </div>
-                    </div>
-                  </>
+                    ))}
+                  </div>
                 )}
 
                 {slide.layout === 'coursework' && (
                   <div class="s-grid-asym">
-                    <div class="s-grid-2">
+                    <div style="display: flex; flex-direction: column; gap: 0.9cqw; min-width: 0;">
                       {slide.bullets?.map((b) => (
                         <div class="s-card">
                           <h2 class="s-heading-sm">{b.title}</h2>
@@ -192,7 +164,37 @@ const barWidthPct = (value: number, data: BarChartDatum[]): string => {
                       ))}
                     </div>
 
-                    <div style="display: flex; flex-direction: column; gap: 0.9cqw; min-width: 0;">
+                    {slide.chart && (
+                      <div class="s-chart-box" style="align-self: center;">
+                        <h2 class="s-heading-sm">{slide.chart.title}</h2>
+                        <p class="s-detail">{slide.chart.subtitle}</p>
+                        {slide.chart.data.map((row) => (
+                          <div class="s-bar-row">
+                            <span class:list={['s-bar-name', { 'is-hi': row.highlight }]}>{row.label}</span>
+                            <div class="s-bar-track">
+                              <div
+                                class:list={['s-bar-fill', { 'is-hi': row.highlight }]}
+                                style={`width: ${barWidthPct(row.value, slide.chart!.data)};`}
+                              />
+                            </div>
+                            <span class:list={['s-bar-val', { 'is-hi': row.highlight }]}>{row.displayValue}</span>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {slide.layout === 'apl-overview' && (
+                  <div class="s-grid-asym">
+                    <div style="display: flex; flex-direction: column; gap: 0.85cqw; min-width: 0;">
+                      {(extra.summaryPoints as Array<{ title: string; detail: string }> ?? []).map((pt) => (
+                        <div class="s-card s-card-compact">
+                          <h2 class="s-heading-sm">{pt.title}</h2>
+                          <p class="s-detail">{pt.detail}</p>
+                        </div>
+                      ))}
+
                       {slide.chart && (
                         <div class="s-chart-box">
                           <h2 class="s-heading-sm">{slide.chart.title}</h2>
@@ -211,112 +213,24 @@ const barWidthPct = (value: number, data: BarChartDatum[]): string => {
                           ))}
                         </div>
                       )}
+                    </div>
 
-                      {Boolean(extra.w10Chart) && (
-                        <div class="s-chart-box">
-                          <h2 class="s-heading-sm">{(extra.w10Chart as { title: string }).title}</h2>
-                          {(extra.w10Chart as { data: BarChartDatum[] }).data.map((row) => (
-                            <div class="s-bar-row">
-                              <span class:list={['s-bar-name', { 'is-hi': row.highlight }]}>{row.label}</span>
-                              <div class="s-bar-track">
-                                <div
-                                  class:list={['s-bar-fill', { 'is-hi': row.highlight }]}
-                                  style={`width: ${barWidthPct(row.value, (extra.w10Chart as { data: BarChartDatum[] }).data)};`}
-                                />
-                              </div>
-                              <span class:list={['s-bar-val', { 'is-hi': row.highlight }]}>{row.displayValue}</span>
-                            </div>
-                          ))}
-                        </div>
-                      )}
+                    <div class="s-card" style="justify-content: center; gap: 0.65cqw;">
+                      <img
+                        src={String(extra.screenshotSrc ?? '')}
+                        alt={String(extra.screenshotAlt ?? '')}
+                        style="width: 100%; max-height: 22cqw; object-fit: contain; border-radius: 0.6cqw; border: 1px solid var(--color-border); background: #fff;"
+                      />
+                      <p class="s-detail" style="text-align: center;">
+                        {String(extra.screenshotCaption ?? '')}
+                      </p>
                     </div>
                   </div>
                 )}
 
-                {slide.layout === 'apl-design' && (
-                  <div class="s-grid-asym">
-                    <div class="s-funnel">
-                      <h2 class="s-heading-sm">資料納排與群組隔離漏斗（28,858 → 4,672）</h2>
-                      {(extra.funnelSteps as FunnelStep[] ?? []).map((step) => (
-                        <div class="s-funnel-step">
-                          <span class="s-funnel-count">{step.count}</span>
-                          <div>
-                            <div class="s-heading-sm">{step.stage}</div>
-                            <div class="s-detail">{step.detail}</div>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-
-                    <div style="display: flex; flex-direction: column; gap: 0.72cqw; min-width: 0;">
-                      <div class="s-card s-card-accent s-card-compact">
-                        <h2 class="s-heading-sm">目標與特徵界定（{String(extra.targetFormula ?? '')}）</h2>
-                        <p class="s-detail">{String(extra.featureSummary ?? '')}</p>
-                        <p class="s-detail">{String(extra.pilotNote ?? '')}</p>
-                      </div>
-
-                      <div class="s-card s-card-compact">
-                        <h2 class="s-heading-sm">六項防洩漏與停損治理紅線</h2>
-                        {(extra.leakageControls as Array<{ title: string; detail: string }> ?? []).map((c) => (
-                          <div class="s-detail">
-                            <strong>{c.title}：</strong>{c.detail}
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-                )}
-
-                {slide.layout === 'apl-results' && (
-                  <div class="s-grid-asym">
-                    {slide.chart && (
-                      <div class="s-chart-box">
-                        <h2 class="s-heading-sm">{slide.chart.title}</h2>
-                        <p class="s-detail">{slide.chart.subtitle}</p>
-                        {slide.chart.data.map((row) => (
-                          <div class="s-bar-row">
-                            <span class:list={['s-bar-name', { 'is-hi': row.highlight }]}>{row.label}</span>
-                            <div class="s-bar-track">
-                              <div
-                                class:list={['s-bar-fill', { 'is-hi': row.highlight }]}
-                                style={`width: ${barWidthPct(row.value, slide.chart!.data)};`}
-                              />
-                            </div>
-                            <span class:list={['s-bar-val', { 'is-hi': row.highlight }]}>{row.displayValue}</span>
-                          </div>
-                        ))}
-                        <div class="s-pill-row" style="margin-top: 0.35cqw;">
-                          <span class="s-pill s-pill-accent">{String(extra.baselineCompare ?? '')}</span>
-                        </div>
-                      </div>
-                    )}
-
-                    <div style="display: flex; flex-direction: column; gap: 0.85cqw; min-width: 0;">
-                      <div class="s-card s-card-success">
-                        <h2 class="s-heading-sm">2,000 次群組 Bootstrap 95% CI（N=912 / G=669）</h2>
-                        {(extra.bootstraps as AplBootstrapResult[] ?? []).map((b) => (
-                          <div class="s-detail">
-                            <strong>{b.comparison.split('（')[0]}：</strong>
-                            ΔMAE +{b.deltaMae.toFixed(4)}（-{b.pctReduction.toFixed(2)}%），CI [+{b.ciLower.toFixed(4)}, +{b.ciUpper.toFixed(4)}]
-                          </div>
-                        ))}
-                      </div>
-
-                      <div class="s-card">
-                        <h2 class="s-heading-sm">v2 訓練池延伸實證（zero-peek test）</h2>
-                        {(extra.v2Highlights as Array<{ code: string; value: string; detail: string }> ?? []).map((v) => (
-                          <div class="s-detail">
-                            <strong>{v.code}（{v.value}）：</strong>{v.detail}
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-                )}
-
-                {slide.layout === 'reflection' && (
+                {slide.layout === 'closing' && (
                   <>
-                    <div class="s-grid-2">
+                    <div class="s-grid-3">
                       {slide.bullets?.map((b) => (
                         <div class="s-card">
                           <h2 class="s-heading-sm">{b.title}</h2>
@@ -325,56 +239,28 @@ const barWidthPct = (value: number, data: BarChartDatum[]): string => {
                       ))}
                     </div>
 
-                    <div class="s-grid-3">
-                      {slide.keyMetrics?.map((m) => (
-                        <div class:list={['s-card', m.tone ? `s-card-${m.tone}` : '']}>
-                          <span class="s-label">{m.label}</span>
-                          <strong class:list={['s-value', m.tone === 'success' ? 's-value-success' : 's-value-accent']}>
-                            {m.value}
-                          </strong>
-                          <span class="s-detail">{m.detail}</span>
-                        </div>
-                      ))}
+                    <div class="s-card s-card-accent">
+                      <div class="s-pill-row" style="justify-content: space-between; align-items: center;">
+                        <h2 class="s-heading-sm">公開 GitHub 與作品集入口</h2>
+                        <a
+                          class="s-pill s-pill-accent"
+                          href={String(extra.githubUrl ?? '')}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          GitHub @{profile.githubHandle} ↗
+                        </a>
+                      </div>
+                      <div class="s-grid-3">
+                        {(extra.repos as Array<{ name: string; desc: string; href: string }> ?? []).map((repo) => (
+                          <a class="s-detail" href={repo.href} target="_blank" rel="noopener noreferrer" style="font-weight: 600;">
+                            {repo.name} ↗
+                            <div style="font-weight: 400; color: var(--color-text-secondary);">{repo.desc}</div>
+                          </a>
+                        ))}
+                      </div>
                     </div>
                   </>
-                )}
-
-                {slide.layout === 'github-qa' && (
-                  <div class="s-grid-asym">
-                    <div class="s-grid-2">
-                      {(extra.repos as Array<{ name: string; role: string; href: string }> ?? []).map((repo) => (
-                        <div class="s-card">
-                          <span class="s-label">公開倉儲 / 交付項目</span>
-                          <h2 class="s-heading-sm">{repo.name}</h2>
-                          <p class="s-detail">{repo.role}</p>
-                          <a class="s-detail" href={repo.href} style="font-weight: 600;">檢視站內對應頁面 →</a>
-                        </div>
-                      ))}
-                    </div>
-
-                    <div style="display: flex; flex-direction: column; gap: 0.9cqw; min-width: 0;">
-                      <div class="s-card s-card-accent">
-                        <h2 class="s-heading-sm">APL 2.0 開源釋出邊界與隱私衛生</h2>
-                        <p class="s-detail">{String(extra.aplBoundary ?? '')}</p>
-                      </div>
-
-                      <div class="s-card">
-                        <h2 class="s-heading-sm">Q&A 準備就緒主題（Mock Q&A 22+ 題）</h2>
-                        <div class="s-pill-row">
-                          {(extra.qaTopics as string[] ?? []).map((topic) => (
-                            <span class="s-pill">{topic}</span>
-                          ))}
-                        </div>
-                        <div class="s-pill-row" style="margin-top: 0.4cqw;">
-                          <a class="s-pill s-pill-accent" href="/coursework/">課程作品總覽</a>
-                          <a class="s-pill s-pill-accent" href="/projects/anime-popularity-lab/">APL 15 節專頁</a>
-                          <a class="s-pill" href={String(extra.githubUrl ?? '')} target="_blank" rel="noopener noreferrer">
-                            GitHub @{profile.githubHandle} ↗
-                          </a>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
                 )}
               </div>
 
@@ -392,11 +278,11 @@ const barWidthPct = (value: number, data: BarChartDatum[]): string => {
       <div class="pres-kbd-list">
         <span><kbd class="pres-kbd">←</kbd> / <kbd class="pres-kbd">→</kbd> 換頁</span>
         <span><kbd class="pres-kbd">Space</kbd> 下一頁</span>
-        <span><kbd class="pres-kbd">1</kbd>–<kbd class="pres-kbd">7</kbd> 直達</span>
+        <span><kbd class="pres-kbd">1</kbd>–<kbd class="pres-kbd">5</kbd> 直達</span>
         <span><kbd class="pres-kbd">Home</kbd> / <kbd class="pres-kbd">End</kbd> 首尾頁</span>
         <span><kbd class="pres-kbd">F</kbd> 全螢幕</span>
       </div>
-      <span>16:9 簡報模式 · 支援瀏覽器列印直接匯出橫向 7 頁 PDF</span>
+      <span>16:9 簡報模式 · 支援瀏覽器列印直接匯出橫向 5 頁 PDF</span>
     </footer>
 
     <script>

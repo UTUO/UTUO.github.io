@@ -374,8 +374,8 @@ def test_presentation_mode(
     page.goto(f"{base_url}/presentation/", wait_until="networkidle", timeout=timeout_ms)
 
     slide_count = page.locator("[data-pres-slide], [data-slide], .pres-slide").count()
-    if slide_count != 7:
-        issues.append(f"[presentation] Expected 7 slides, found {slide_count}")
+    if slide_count != 5:
+        issues.append(f"[presentation] Expected 5 slides, found {slide_count}")
         return issues
 
     if get_active_slide_index(page) != 1:
@@ -394,21 +394,21 @@ def test_presentation_mode(
 
     page.keyboard.press("End")
     page.wait_for_timeout(80)
-    if get_active_slide_index(page) != 7:
-        issues.append(f"[presentation] End expected slide 7, got {get_active_slide_index(page)}")
+    if get_active_slide_index(page) != 5:
+        issues.append(f"[presentation] End expected slide 5, got {get_active_slide_index(page)}")
 
     page.keyboard.press("Home")
     page.wait_for_timeout(80)
     if get_active_slide_index(page) != 1:
         issues.append(f"[presentation] Home expected slide 1, got {get_active_slide_index(page)}")
 
-    for n in range(1, 8):
+    for n in range(1, 6):
         page.keyboard.press(str(n))
         page.wait_for_timeout(60)
         idx = get_active_slide_index(page)
         if idx != n:
             issues.append(f"[presentation] Key '{n}' expected slide {n}, got {idx}")
-        if screenshots_dir and n in (4, 7):
+        if screenshots_dir and n in (4, 5):
             page.screenshot(path=str(screenshots_dir / f"presentation_slide{n}_1440.png"), full_page=False)
 
     # UI Next / Prev buttons and slide dot
@@ -429,11 +429,11 @@ def test_presentation_mode(
         if get_active_slide_index(page) != 1:
             issues.append("[presentation] UI Prev button did not return to slide 1")
 
-    if dots.count() == 7:
-        dots.nth(4).click()
+    if dots.count() == 5:
+        dots.nth(3).click()
         page.wait_for_timeout(60)
-        if get_active_slide_index(page) != 5:
-            issues.append("[presentation] Slide dot #5 did not jump to slide 5")
+        if get_active_slide_index(page) != 4:
+            issues.append("[presentation] Slide dot #4 did not jump to slide 4")
 
     if screenshots_dir:
         page.set_viewport_size({"width": 1920, "height": 1080})
