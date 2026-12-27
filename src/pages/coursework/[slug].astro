@@ -111,6 +111,29 @@ const { item, prevItem, nextItem } = Astro.props;
               <pre><code>{item.reproducibilityCmd}</code></pre>
             </div>
           )}
+          {item.resources && item.resources.length > 0 && (
+            <div class="resource-block">
+              <div class="repro-label">程式碼、數據與報告連結</div>
+              <ul class="resource-list">
+                {item.resources.map((res) => (
+                  <li>
+                    <a
+                      class="resource-link"
+                      href={res.url}
+                      target={res.external ? '_blank' : undefined}
+                      rel={res.external ? 'noopener noreferrer' : undefined}
+                    >
+                      <span class="badge">{res.badge}</span>
+                      <span>{res.label}{res.external ? ' ↗' : ''}</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+          {item.resourceNote && (
+            <p class="resource-note">{item.resourceNote}</p>
+          )}
         </section>
 
         <section class="card template-section">
@@ -267,6 +290,41 @@ const { item, prevItem, nextItem } = Astro.props;
     font-weight: 600;
     color: var(--color-text-muted);
     margin-bottom: var(--space-2);
+  }
+
+  .resource-block {
+    margin-top: var(--space-3);
+    min-width: 0;
+  }
+
+  .resource-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: var(--space-2);
+    min-width: 0;
+  }
+
+  .resource-link {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+
+  .resource-note {
+    margin-top: var(--space-2);
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+    line-height: 1.6;
+    max-width: 75ch;
   }
 
   .chart-wrap {

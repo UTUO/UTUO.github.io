@@ -22,6 +22,10 @@ export const courseworkItems: CourseworkItem[] = [
       { label: '網站與履歷權重', value: '40%', detail: '期末總評分佔比最高之核心交付' },
     ],
     figures: [],
+    resources: [
+      { label: 'UTUO/UTUO.github.io 作品集原始碼', url: 'https://github.com/UTUO/UTUO.github.io', badge: '公開 Repo', external: true },
+      { label: '16:9 期末口頭簡報整合頁', url: '/presentation/', badge: '站內展示' },
+    ],
     sections: {
       background: '第一週課程說明跨教師共授架構，要求學生將整學期零散的 R 與 Python 實驗整理為具可讀性、可追蹤且能對外展示的 GitHub Pages 電子履歷。',
       method: [
@@ -62,7 +66,7 @@ export const courseworkItems: CourseworkItem[] = [
       { label: 'WDBC t-SNE Silhouette', value: '0.4621', detail: 'perplexity=30 勝過 PCA 之 0.4377' },
     ],
     chart: {
-      title: 'W02 高維度資料降維 Trustworthiness 比較（Observed）',
+      title: 'W02 高維度資料降維 Trustworthiness 比較（獨立補充實跑 · Observed）',
       subtitle: '數值越接近 1.0 代表二維投影越能忠實保留原始高維鄰近結構',
       unitLabel: 'Trustworthiness (0–1)',
       data: [
@@ -90,6 +94,11 @@ export const courseworkItems: CourseworkItem[] = [
       },
     ],
     reproducibilityCmd: 'python scripts/supplementary/sup_w02_dimred.py --penguins-csv <DATA_DIR>/pe_size.csv --outdir public/artifacts/supplementary',
+    resources: [
+      { label: 'sup_w02_dimred.py（降維獨立補充實跑腳本）', url: 'https://github.com/UTUO/UTUO.github.io/blob/main/scripts/supplementary/sup_w02_dimred.py', badge: '補充實跑程式', external: true },
+      { label: 'w02_metrics.json（實跑輸出數據）', url: '/artifacts/supplementary/w02_metrics.json', badge: '實證 JSON' },
+    ],
+    resourceNote: '原課堂 4 份 Notebook 與截圖保留於本機唯讀目錄；上方連結為經隱私清理之獨立補充實跑腳本與輸出數據。',
     sections: {
       background: '醫學檢驗與生物測量資料常同時包含不同物理單位（如公克與毫米）及數十維共線特徵，若未先進行尺度檢查與適當降維，將導致視覺探索失真或分群失效。',
       method: [
@@ -99,6 +108,7 @@ export const courseworkItems: CourseworkItem[] = [
       implementation: [
         '原課堂已繳交第二週截圖並保留 4 份單元 Notebook；本次撰寫離線可重現腳本 sup_w02_dimred.py 補齊未記錄之執行輸出與統一圖表。',
         '於 Penguins 載荷分析中檢查 PC1 權重（flipper_length_mm 0.5758、body_mass_g 0.5482、bill_length_mm 0.4556、bill_depth_mm -0.4005）與 PC2（bill_depth_mm 0.7980）。',
+        '課綱亦涵蓋 UMAP，惟本機離線補充環境未安裝 umap-learn，故未偽造 UMAP 數值，僅於反思中說明概念差異。',
       ],
       results: [
         '未標準化 Penguins PCA 的 PC1 看似解釋 99.99% 變異，實質卻完全被體重公克數主導；標準化後 PC1+PC2 合理呈現 88.15% 解釋變異與 0.4300 輪廓係數。',
@@ -106,6 +116,7 @@ export const courseworkItems: CourseworkItem[] = [
       ],
       reflection: [
         't-SNE 雖在二維視覺分離與局部鄰域保留表現極佳，但不保留全域距離且無法直接投影新樣本；實務建立後續分類器或防止訓練集洩漏時，仍須回到標準化 PCA 或明確的訓練折內投影流程。',
+        '相較 t-SNE，UMAP 在概念上更能兼顧全域拓樸結構並支援對新樣本執行 transform，後續若於具備套件環境重跑可列為延伸比較項目。',
       ],
     },
   },
@@ -127,6 +138,9 @@ export const courseworkItems: CourseworkItem[] = [
       { label: '實作銜接', value: 'W04 接續', detail: '完整實跑與圖表彙整於 W04 決策樹單元', tone: 'accent' },
     ],
     figures: [],
+    resources: [
+      { label: 'W04 決策樹 R 語言完整實作與腳本', url: '/coursework/w04-decision-tree/', badge: '銜接單元' },
+    ],
     sections: {
       background: '本課程上半學期統計分類實作主要採用 R 語言生態系，W03 先建立資料框索引、遺漏值清理與 CART 分裂準則概念。',
       method: [
@@ -166,7 +180,7 @@ export const courseworkItems: CourseworkItem[] = [
       { label: '1-SE 選定 CP', value: '0.015038', detail: 'xerror_min 0.0752 + 1SE 門檻 0.0985' },
     ],
     chart: {
-      title: 'W04 決策樹模型葉節點數與訓練／測試準確率對照（Observed）',
+      title: 'W04 決策樹模型葉節點數與訓練／測試準確率對照（獨立補充實跑 · Observed）',
       subtitle: '1-SE 後剪枝將樹結構由 12 葉精簡至 4 葉（3 次分裂），消除訓練過擬合同時維持 97.12% 測試準確率',
       unitLabel: 'Accuracy (%)',
       data: [
@@ -189,6 +203,10 @@ export const courseworkItems: CourseworkItem[] = [
       },
     ],
     reproducibilityCmd: 'Rscript scripts/supplementary/sup_w04_decision_tree.R --data <DATA_DIR>/pe_size.csv --rlibs <R_LIBS_DIR> --outdir public/artifacts/supplementary',
+    resources: [
+      { label: 'sup_w04_decision_tree.R（1-SE 剪枝補充實跑腳本）', url: 'https://github.com/UTUO/UTUO.github.io/blob/main/scripts/supplementary/sup_w04_decision_tree.R', badge: '補充實跑程式', external: true },
+      { label: 'w04_metrics.json（實跑輸出數據）', url: '/artifacts/supplementary/w04_metrics.json', badge: '實證 JSON' },
+    ],
     sections: {
       background: '決策樹規則直覺易讀，但未受限制的樹會持續分裂直到訓練集純度 100%，在真實新樣本上反而產生不穩定的邊界。本實驗驗證 Breiman 1-SE（one-standard-error）剪枝原則的實務效果。',
       method: [
@@ -228,7 +246,7 @@ export const courseworkItems: CourseworkItem[] = [
       { label: '最重要特徵 (Gini)', value: '60.13', detail: 'bill_length_mm > flipper_length_mm (48.15)' },
     ],
     chart: {
-      title: 'W05 Z-標準化 vs. 原始尺度分群純度對比（Observed）',
+      title: 'W05 Z-標準化 vs. 原始尺度分群純度對比（獨立補充實跑 · Observed）',
       subtitle: '未標準化因 body_mass_g 數值達數千克而扭曲歐氏距離，使純度大幅下滑 25+ 百分點',
       unitLabel: 'Species Purity (%)',
       data: [
@@ -251,6 +269,11 @@ export const courseworkItems: CourseworkItem[] = [
       },
     ],
     reproducibilityCmd: 'Rscript scripts/supplementary/sup_w05_rf_clustering.R --data <DATA_DIR>/pe_size.csv --rlibs <R_LIBS_DIR> --outdir public/artifacts/supplementary',
+    resources: [
+      { label: 'sup_w05_rf_clustering.R（RF 與分群補充實跑腳本）', url: 'https://github.com/UTUO/UTUO.github.io/blob/main/scripts/supplementary/sup_w05_rf_clustering.R', badge: '補充實跑程式', external: true },
+      { label: 'w05_metrics.json（實跑輸出數據）', url: '/artifacts/supplementary/w05_metrics.json', badge: '實證 JSON' },
+      { label: '跨課程 D1：Apriori 關聯規則方法對照（Status D）', url: '/coursework/cross-course-association-population/', badge: '跨課程對照' },
+    ],
     sections: {
       background: '結合監督式隨機森林與非監督式集群分析，探討 Bagging 隨機特徵子集如何降低單棵樹的變異數，以及距離式演算法在缺乏先驗標籤時的尺度陷阱。',
       method: [
@@ -259,6 +282,7 @@ export const courseworkItems: CourseworkItem[] = [
       ],
       implementation: [
         '撰寫並實際執行 sup_w05_rf_clustering.R，同時輸出 MeanDecreaseAccuracy 與 MeanDecreaseGini 排序與 K-means vs Ward.D2 交叉列聯表。',
+        '第一週課表同時列出「集群分析」與「關聯規則」；本機未留存獨立的 ML 課程關聯規則作業檔，已誠實標記未歸檔且不予偽造，另提供隔離之跨課程 Status D Apriori 作品作為方法對照（不計入本課程週次作業）。',
       ],
       results: [
         'Random Forest OOB 誤差僅 2.93%，測試集 104 筆僅誤判 2 筆（準確率 98.08%，高於單一剪枝樹 97.12%）。',
@@ -290,7 +314,7 @@ export const courseworkItems: CourseworkItem[] = [
       { label: '1% 盛行率 QDA 校正成本', value: '0.00 / 1k', detail: 'Spec 升至 100%（TP=30, TN=30, FP=0, FN=0）', tone: 'success' },
     ],
     chart: {
-      title: 'W06 WDBC 乳癌期中實作 Sensitivity（惡性檢出率）比較（Observed）',
+      title: 'W06 WDBC 乳癌期中實作 Sensitivity（惡性檢出率）比較（原課堂實證 · Observed）',
       subtitle: '四模型總準確率同為 98.26%，但 QDA 與 Linear SVM 將惡性漏診（FN）壓低至 1 例，顯著降低臨床風險',
       unitLabel: 'Sensitivity (%)',
       data: [
@@ -328,6 +352,11 @@ export const courseworkItems: CourseworkItem[] = [
       },
     ],
     reproducibilityCmd: 'Rscript scripts/supplementary/sup_w06_swiss_case2.R --data <DATA_DIR>/swiss3.csv --outdir public/artifacts/supplementary',
+    resources: [
+      { label: 'sup_w06_swiss_case2.R（Case2 瑞士紙幣補充實跑腳本）', url: 'https://github.com/UTUO/UTUO.github.io/blob/main/scripts/supplementary/sup_w06_swiss_case2.R', badge: '補充實跑程式', external: true },
+      { label: 'w06_metrics.json（Case2 實跑輸出數據）', url: '/artifacts/supplementary/w06_metrics.json', badge: '實證 JSON' },
+    ],
+    resourceNote: '原課堂已繳交之 HW01 乳癌報告與 Case1 原檔含個人學號頁首，依第 20 頁公開資料倫理僅於第 4 節公開去識別實證圖表與完整指標；原始繳交檔可於現場檢視。',
     sections: {
       background: '結合醫學篩檢與偽鈔鑑識兩大非對稱代價分類場景：當兩組別變異數結構不同時（QDA vs. LDA），且真實盛行率遠低於訓練抽樣比例（1% vs. 50%）時，模型選擇與先驗校正將決定實際決策風險。',
       method: [
@@ -336,7 +365,7 @@ export const courseworkItems: CourseworkItem[] = [
       ],
       implementation: [
         '完整保留已繳交之 HW01 乳癌專案圖表與數據，並針對原課堂 Case2.R 第 07–10 節留白部分撰寫 sup_w06_swiss_case2.R 實際補齊執行。',
-        '注意講義歸屬事實：W06 講義與期中題綱未單獨署名特定授課教師，本站依實情標註為「課程統計分類模組」，不強行臆測歸屬。',
+        '注意講義歸屬事實：第一週總課表將 W06（10/19 SVM）列於蔡嘉仁老師名下，但實際留存之 W06 講義與 HW01 原檔並未單獨署名授課教師，本站保留「課程統計分類模組（W06）」標註以忠實反映檔案現況。',
       ],
       results: [
         'WDBC 測試集 115 筆中四模型 Accuracy 同為 98.26%，但 QDA 與 Linear SVM 之 Sensitivity 為 97.67%（漏診 1 例），優於 LDA 與 RBF-SVM 之 95.35%（漏診 2 例）。',
@@ -370,6 +399,9 @@ export const courseworkItems: CourseworkItem[] = [
       label: 'UTUO/git-tutorial',
       url: 'https://github.com/UTUO/git-tutorial',
     },
+    resources: [
+      { label: 'UTUO/git-tutorial（W09 原課堂公開練習儲存庫）', url: 'https://github.com/UTUO/git-tutorial', badge: '原課堂 Repo', external: true },
+    ],
     sections: {
       background: '缺乏版本控制的資料分析常陷入「final_v2_really_final.R」的混亂，且容易意外將本機絕對路徑或含個資資料覆蓋或上傳至公開網路。',
       method: [
@@ -440,6 +472,10 @@ export const courseworkItems: CourseworkItem[] = [
       label: 'UTUO/Baseball_Ensemble_Learning',
       url: 'https://github.com/UTUO/Baseball_Ensemble_Learning',
     },
+    resources: [
+      { label: 'UTUO/Baseball_Ensemble_Learning（W10 棒球集成實作儲存庫）', url: 'https://github.com/UTUO/Baseball_Ensemble_Learning', badge: '原課堂 Repo', external: true },
+      { label: 'UTUO/Ensemble_Learning（W10 集成教材練習儲存庫）', url: 'https://github.com/UTUO/Ensemble_Learning', badge: '原課堂 Repo', external: true },
+    ],
     sections: {
       background: '職棒球員薪資呈現高度右偏分布且與生涯年資、打擊產出呈現強烈非線性交互作用；本實作同時要防範將目標變數原始欄位留在特徵矩陣的嚴重資料洩漏問題。',
       method: [
@@ -476,6 +512,12 @@ export const courseworkItems: CourseworkItem[] = [
       { label: '概念銜接去向', value: 'W12 / W14 / APL', detail: '前饋網路與梯度下降延伸至 RNN、CNN 與 N1 MLP' },
     ],
     figures: [],
+    resources: [
+      { label: 'Anime Popularity Lab（N0/N1 64→32 GELU MLP 實作）', url: '/projects/anime-popularity-lab/', badge: '延伸實證' },
+      { label: 'W12 RNN 血糖預測', url: '/coursework/w12-rnn-cgm/', badge: '後續實作' },
+      { label: 'W14 CNN 卷積網路', url: '/coursework/w14-cnn-filters/', badge: '後續實作' },
+    ],
+    resourceNote: '本週無留存獨立講義或必交作業檔（Status E），依誠信原則不偽造補交檔案。',
     sections: {
       background: 'W12 投影片第二頁清楚列出全學期進度：第 11 週（11/23）為蔡嘉仁老師講授「類神經網路」，作為由傳統機器學習跨入深度學習之關鍵過渡。',
       method: [
@@ -541,6 +583,7 @@ export const courseworkItems: CourseworkItem[] = [
         caption: '預測軌跡與真實曲線對照：掌握血糖上升趨勢，亦揭示劇烈拐點處的時間延遲現象。',
       },
     ],
+    resourceNote: '原課堂 48 格 Colab Notebook 與滿分繳交 PDF 含個人學號頁首，依第 20 頁公開資料倫理不直接公開原檔；下方第 4 節完整呈現去識別模擬 CGM 與訓練／預測圖表，原始 Notebook 可於課堂現場檢視。',
     sections: {
       background: '連續血糖監測（CGM）高頻生理序列若能提前 30–60 分鐘預警低血糖事件，具有高度臨床價值；同時醫學資料嚴格要求隱私保護，課程中採用模擬生理訊號進行模型比較。',
       method: [
@@ -576,6 +619,7 @@ export const courseworkItems: CourseworkItem[] = [
       { label: '週次狀態', value: '停課一次', detail: '依據課表記載保留索引避免誤認遺漏', tone: 'default' },
     ],
     figures: [],
+    resourceNote: '校慶補假停課週，無作業或程式檔案。',
     sections: {
       background: '部分本機資料夾曾將 12/14 的 CNN 資料標記為「Week13」，透過核對 W12 課程表與錄音日期確認 12/07 為校慶補假、12/14 實為第 14 週。',
       method: ['建立明確的日曆週次對照（W01–W16），消除跨資料夾命名落差造成的混亂。'],
@@ -605,7 +649,7 @@ export const courseworkItems: CourseworkItem[] = [
       { label: '原課堂遷移學習截圖', value: '54.3%', detail: '已繳交 CNN.pdf 含 MobileNetV2 實測紀錄' },
     ],
     chart: {
-      title: 'W14 離線合成 4 形狀 CNN 各資料集準確率與濾鏡性質（Observed）',
+      title: 'W14 離線合成 4 形狀 CNN 各資料集準確率與濾鏡性質（獨立補充實跑 · Observed）',
       subtitle: 'TensorFlow 2.22.0 離線執行（circle / square / cross / triangle，無外部圖片下載）',
       unitLabel: 'Accuracy (%)',
       data: [
@@ -627,6 +671,11 @@ export const courseworkItems: CourseworkItem[] = [
       },
     ],
     reproducibilityCmd: 'python scripts/supplementary/sup_w14_cnn_filters.py --outdir public/artifacts/supplementary',
+    resources: [
+      { label: 'sup_w14_cnn_filters.py（手寫濾鏡與離線合成 CNN 腳本）', url: 'https://github.com/UTUO/UTUO.github.io/blob/main/scripts/supplementary/sup_w14_cnn_filters.py', badge: '補充實跑程式', external: true },
+      { label: 'w14_metrics.json（實跑輸出數據）', url: '/artifacts/supplementary/w14_metrics.json', badge: '實證 JSON' },
+    ],
+    resourceNote: '原課堂已繳交 CNN.pdf 含學號與外部測試照片，依第 20 頁公開資料倫理與版權原則不公開原檔，改以上方純離線合成資料腳本呈現可重現實驗。',
     sections: {
       background: '理解卷積神經網路不應只停留在呼叫預訓練模型，而需先看懂單一 3×3 核函數如何做區域加權運算，以及多層疊加為何能從邊緣組合成角點與形狀特徵。',
       method: [
@@ -699,6 +748,7 @@ export const courseworkItems: CourseworkItem[] = [
         caption: 'Figure 4（已驗證輸出）：多步滾動預測中 LSTM 出現幅度衰減與趨勢漂移（RMSE 1.517），一步預測則縮窄至 SARIMA 0.307 vs. LSTM 0.345。',
       },
     ],
+    resourceNote: '原課堂 63 格 Notebook 與繳交 PDF 含個人學號頁首，依第 20 頁公開資料倫理不直接公開原檔；下方第 4 節完整匯出四張脫敏實證圖表（Figure 1–4）與 6 模型 RMSE／MASE 指標，原檔可於現場檢視。',
     sections: {
       background: '在學界與業界常存在「深度學習必定優於傳統統計」的迷思。W15 刻意選擇規律性極高的 Mauna Loa 大氣二氧化碳序列，檢驗在有限樣本長度與多步長程預測下的真實效能高低。',
       method: [
@@ -738,8 +788,14 @@ export const courseworkItems: CourseworkItem[] = [
     figures: [],
     githubRepo: {
       label: 'UTUO/UTUO.github.io',
-      url: 'https://github.com/UTUO',
+      url: 'https://github.com/UTUO/UTUO.github.io',
     },
+    resources: [
+      { label: 'UTUO/UTUO.github.io（正式公開作品集儲存庫）', url: 'https://github.com/UTUO/UTUO.github.io', badge: '公開 Repo', external: true },
+      { label: 'deploy.yml（GitHub Actions 自動部署流程）', url: 'https://github.com/UTUO/UTUO.github.io/blob/main/.github/workflows/deploy.yml', badge: 'CI/CD', external: true },
+      { label: 'audit_privacy_and_data.mjs（自動化隱私與資料稽核腳本）', url: 'https://github.com/UTUO/UTUO.github.io/blob/main/tests/audit_privacy_and_data.mjs', badge: '品質稽核', external: true },
+      { label: '16:9 期末簡報模式', url: '/presentation/', badge: '站內展示' },
+    ],
     sections: {
       background: '期末整合要求在 3–5 分鐘現場展示中，兼顧五位不同專長教師的審查視角、個人專業定位與獨立分析深度，同時確保公開版控的絕對安全。',
       method: [
@@ -779,6 +835,7 @@ export const courseworkItems: CourseworkItem[] = [
       { label: '六都人口最高增幅', value: '桃園 +0.70%', detail: '都會區淨遷入結構觀察' },
     ],
     figures: [],
+    resourceNote: '原報告屬於《巨量資料／資訊探勘》課程本機專案，依課程邊界與隱私規範僅呈現脫敏統計摘要。',
     sections: {
       background: '部分課程資料夾因同週繳交而並存於雲端，若未加區分容易將鄰近課程作業誤標為《115-1 機器學習》W12 產出。',
       method: [
@@ -815,6 +872,11 @@ export const courseworkItems: CourseworkItem[] = [
       { label: 'ML 課程串聯週次', value: 'W02 · W04 · W05', detail: '同一唯讀基準表橫向貫穿 PCA、樹與分群' },
     ],
     figures: [],
+    resources: [
+      { label: 'W02 企鵝 PCA 降維對照', url: '/coursework/w02-dim-reduction/', badge: 'ML 串聯' },
+      { label: 'W04 企鵝決策樹對照', url: '/coursework/w04-decision-tree/', badge: 'ML 串聯' },
+      { label: 'W05 企鵝隨機森林與分群對照', url: '/coursework/w05-rf-clustering/', badge: 'ML 串聯' },
+    ],
     sections: {
       background: 'KNN 高度仰賴特徵間歐氏距離度量，與 W02 PCA 及 W05 K-means 對特徵尺度的敏感性屬於同一數理核心。',
       method: [

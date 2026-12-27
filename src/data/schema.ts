@@ -49,6 +49,13 @@ export interface CourseworkSections {
   reflection: string[];
 }
 
+export interface CourseworkResource {
+  label: string;
+  url: string;
+  badge: string;
+  external?: boolean;
+}
+
 export interface CourseworkItem {
   slug: string;
   weekCode: string;
@@ -79,6 +86,8 @@ export interface CourseworkItem {
     label: string;
     url: string;
   };
+  resources?: CourseworkResource[];
+  resourceNote?: string;
   sections: CourseworkSections;
 }
 
