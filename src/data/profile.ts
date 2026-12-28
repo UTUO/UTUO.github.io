@@ -63,8 +63,8 @@ export const profile: ProfileData = {
     {
       id: 'skill-tools',
       category: '開發與網頁工具',
-      skill: 'Astro · TypeScript · ffmpeg · 本機音訊轉錄工具',
-      competencySummary: '製作靜態個人網站呈現作品，並在 macOS 上開發結合語音偵測與本機轉錄的課堂錄音工具。',
+      skill: 'Astro · TypeScript · ffmpeg · 會議語音自動轉錄工具',
+      competencySummary: '製作靜態個人網站呈現作品，並在 Apple Silicon Mac 上開發整合語音活動偵測、本機語音辨識與逐字稿清理流程的會議語音轉錄工具。',
       evidenceLinks: [
         { label: 'Anime Popularity Lab', href: '/projects/anime-popularity-lab/' },
         { label: 'GitHub 總覽', href: '/github/' },

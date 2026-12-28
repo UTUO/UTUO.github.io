@@ -76,8 +76,8 @@ export const presentationSlides: SlideDefinition[] = [
       },
       {
         label: '個人工具',
-        value: 'Lecture Audio Pipeline',
-        detail: 'macOS 本機課堂錄音轉錄工具',
+        value: 'Audio Transcription Pipeline',
+        detail: '會議語音自動轉錄工具',
         tone: 'default',
       },
     ],
