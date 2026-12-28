@@ -142,32 +142,39 @@ const barWidthPct = (value: number, data: BarChartDatum[]): string => {
                 )}
 
                 {slide.layout === 'coursework' && (
-                  <div class="s-grid-asym">
-                    <div style="display: flex; flex-direction: column; gap: 0.9cqw; min-width: 0;">
+                  <div class="s-coursework-grid">
+                    <div class="s-coursework-list">
                       {slide.bullets?.map((b) => (
-                        <div class="s-card">
-                          <h2 class="s-heading-sm">{b.title}</h2>
-                          <p class="s-detail">{b.detail}</p>
+                        <div class="s-card s-coursework-card">
+                          <div class="s-coursework-card-head">
+                            <h2 class="s-coursework-title">{b.title}</h2>
+                            {b.meta && <span class="s-coursework-meta">{b.meta}</span>}
+                          </div>
+                          <p class="s-coursework-desc">{b.detail}</p>
                         </div>
                       ))}
                     </div>
 
                     {slide.chart && (
-                      <div class="s-chart-box" style="align-self: center;">
-                        <h2 class="s-heading-sm">{slide.chart.title}</h2>
-                        <p class="s-detail">{slide.chart.subtitle}</p>
-                        {slide.chart.data.map((row) => (
-                          <div class="s-bar-row">
-                            <span class:list={['s-bar-name', { 'is-hi': row.highlight }]}>{row.label}</span>
-                            <div class="s-bar-track">
-                              <div
-                                class:list={['s-bar-fill', { 'is-hi': row.highlight }]}
-                                style={`width: ${barWidthPct(row.value, slide.chart!.data)};`}
-                              />
+                      <div class="s-chart-box s-coursework-chart">
+                        <div class="s-coursework-chart-head">
+                          <h2 class="s-coursework-chart-title">{slide.chart.title}</h2>
+                          <p class="s-coursework-chart-sub">{slide.chart.subtitle}</p>
+                        </div>
+                        <div class="s-coursework-bars">
+                          {slide.chart.data.map((row) => (
+                            <div class="s-bar-row">
+                              <span class:list={['s-bar-name', { 'is-hi': row.highlight }]}>{row.label}</span>
+                              <div class="s-bar-track">
+                                <div
+                                  class:list={['s-bar-fill', { 'is-hi': row.highlight }]}
+                                  style={`width: ${barWidthPct(row.value, slide.chart!.data)};`}
+                                />
+                              </div>
+                              <span class:list={['s-bar-val', { 'is-hi': row.highlight }]}>{row.displayValue}</span>
                             </div>
-                            <span class:list={['s-bar-val', { 'is-hi': row.highlight }]}>{row.displayValue}</span>
-                          </div>
-                        ))}
+                          ))}
+                        </div>
                       </div>
                     )}
                   </div>

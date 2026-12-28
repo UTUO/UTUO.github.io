@@ -23,7 +23,7 @@ export interface SlideDefinition {
     | 'apl-overview'
     | 'closing';
   keyMetrics?: SlideMetric[];
-  bullets?: Array<{ title: string; detail: string }>;
+  bullets?: Array<{ title: string; meta?: string; detail: string }>;
   chart?: {
     title: string;
     subtitle: string;
@@ -136,28 +136,34 @@ export const presentationSlides: SlideDefinition[] = [
     id: 'slide-3-coursework',
     kicker: '03 · 代表性課程實作',
     title: '三個讓我最有收穫的課堂練習',
-    subtitle: '比起背模型名稱，更在意誤差代價與公平比較。',
+    subtitle: '從課堂實作中，學習如何判斷模型的好壞。',
     layout: 'coursework',
     bullets: [
       {
-        title: '乳癌與偽鈔分類（W06）',
-        detail: '四個模型的準確率都是 98.26%，但漏診數量不同；偽鈔比例只有 1% 時，調整先驗機率能減少很多誤報。',
+        title: '01｜準確率相同，結果就一樣嗎？',
+        meta: '乳癌分類（W06）',
+        detail: '四個模型的準確率同為 98.26%，漏診人數卻有所不同。評估模型時，也需要考慮不同錯誤所帶來的代價。',
       },
       {
-        title: '棒球薪資與血糖預測（W10 · W12）',
-        detail: '棒球資料拿掉原始薪資避免洩漏後，隨機森林（MSE 0.1865）比 XGBoost 更穩健；血糖加上飲食等資訊後誤差降到 9.96 mg/dL。',
+        title: '02｜該提供模型哪些資訊？',
+        meta: '棒球薪資與血糖預測（W10、W12）',
+        detail: '薪資預測需要排除可能洩漏答案的欄位；血糖預測則能透過加入時間資訊，改善預測表現。',
       },
       {
-        title: 'CO₂ 時間序列（W15）',
-        detail: '在規律的長期上升與季節波動上，傳統 SARIMA 的誤差（0.945）明顯低於 LSTM（1.517）。',
+        title: '03｜模型越複雜就越好嗎？',
+        meta: 'CO₂ 時間序列預測（W15）',
+        detail: '在具有明顯趨勢與季節性的資料中，傳統統計模型 SARIMA 的預測誤差反而低於深度學習模型 LSTM。',
       },
     ],
     chart: w15.chart
       ? {
-          title: 'W15 CO₂ 60 期預測 RMSE（越低越好）',
-          subtitle: '相同切分下，傳統統計模型勝過神經網路',
+          title: '不同模型的 CO₂ 預測誤差',
+          subtitle: 'RMSE 越低，代表預測誤差越小。',
           lowerIsBetter: true,
-          data: w15.chart.data,
+          data: w15.chart.data.map((d) => ({
+            ...d,
+            displayValue: d.value.toFixed(3),
+          })),
         }
       : undefined,
   },
